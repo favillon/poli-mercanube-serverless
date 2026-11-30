@@ -1,0 +1,58 @@
+# --- Terraform ---
+.terraform/
+*.tfstate*
+*.tfplan
+tfplan
+crash.log
+crash.*.log
+*.tfvars
+*.tfvars.json
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+
+# --- Artefactos de build (zips de Lambdas) ---
+infra/build/
+*.zip
+
+# --- Datos persistentes del emulador Floci ---
+data/
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# --- Secretos / variables de entorno ---
+.env
+.env.*
+!.env.example
+*.pem
+
+# --- Sistema operativo ---
+.DS_Store
+Thumbs.db
+
+# --- Editores / IDE ---
+.vscode/
+.idea/
+*.swp
+*~
+
+# --- Logs ---
+*.log
+
+# --- Claude Code (config local) ---
+.claude/settings.local.json

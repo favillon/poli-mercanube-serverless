@@ -1,0 +1,15 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/claude/mercanube-serverless
+plugins: platformdirs-4.13.5, anyio-4.15.1
+collecting ... collected 6 items
+
+tests/test_flujo.py::test_flujo_completo PASSED                          [ 16%]
+tests/test_flujo.py::test_idempotencia_api PASSED                        [ 33%]
+tests/test_flujo.py::test_consumidor_idempotente PASSED                  [ 50%]
+tests/test_flujo.py::test_fallo_reporta_item PASSED                      [ 66%]
+tests/test_flujo.py::test_aislamiento_tenants PASSED                     [ 83%]
+tests/test_flujo.py::test_validaciones PASSED                            [100%]
+
+============================== 6 passed in 1.54s ===============================

@@ -1,0 +1,62 @@
+====================================================================== 
+EVIDENCIA E2E MercaNube serverless  2026-11-29 22:25:16
+API: http://localhost:4566/restapis/62edd5b3fd/dev/_user_request_
+======================================================================
+[1] POST /pedidos SIN x-api-key (control de acceso)
+  status=403 body={"message":"Forbidden"}
+  -> CUMPLE  
+
+[2] POST /pedidos con API key del tenant_0001 (flujo feliz)
+  Idempotency-Key=pedido-9343d24ea0  status=201  latencia=369 ms (incluye cold start)
+  body={"pedido_id": "ped_a7348f12cc98", "estado": "CREADO", "total": "120000"}
+  -> CUMPLE  
+
+[3] Esperando que la Lambda notificar procese el evento desde SQS ...
+  GET /pedidos/ped_a7348f12cc98 -> {"tenant_id": "tenant_0001", "pedido_id": "ped_a7348f12cc98", "estado": "NOTIFICADO", "items": [{"sku": "CAM-001", "cantidad": "2", "precio": "45000"}, {"sku": "GOR-010", "cantidad": "1", "precio": "30000"}], "total": "120000", "cliente_email": "an***@correo.com", "consentimiento_notificaciones": true, "creado_en": "1796009116", "notificado_en": "1796009119"}
+  -> CUMPLE  
+
+[4] Comprobante firmado en S3 (prefijo por comercio)
+  objetos: ['tenant_0001/comprobantes/ped_a7348f12cc98.json']
+  -> CUMPLE  
+
+[5] Reintento del cliente con la MISMA Idempotency-Key
+  status=200 Idempotent-Replay=true body={"pedido_id": "ped_a7348f12cc98", "estado": "CREADO"}
+  -> CUMPLE  
+
+[6] Misma Idempotency-Key con OTRO cuerpo
+  status=422 body={"error": "Idempotency-Key ya usada con otro pedido"}
+  -> CUMPLE  
+
+[7] tenant_0002 intenta leer el pedido de tenant_0001 (aislamiento)
+  status=404 body={"error": "pedido no encontrado"}
+  -> CUMPLE  
+
+[8] Validación de entrada (pedido sin items)
+  status=400 body={"error": "items debe ser una lista de 1 a 50 productos"}
+  -> CUMPLE  
+
+[9] Rate limiting: 40 peticiones concurrentes con el API key de tenant_0002
+  códigos recibidos: {404: 10, 429: 30}  (404 = atendida, 429 = limitada)
+  -> CUMPLE  
+
+[10] Error en el consumidor -> reintentos -> DLQ
+  pedido con fallo simulado: ped_51463021c8f8 (status 201). Esperando hasta 3 min ...
+  mensaje en DLQ tras 5 recepciones: {"evento_id": "PedidoCreado:ped_51463021c8f8", "tipo": "PedidoCreado", "tenant_id": "tenant_0001", "pedido_id": "ped_51463021c8f8", "total": "120000", "correlacion_id": "falla-01721cf1", "ocurrido_en": 1796009124}
+  estado del pedido: CREADO
+  -> CUMPLE  
+
+======================================================================
+RESUMEN
+  [OK] Acceso sin API key rechazado
+  [OK] Pedido creado
+  [OK] Evento consumido de forma asíncrona
+  [OK] Comprobante almacenado
+  [OK] No se duplicó el pedido
+  [OK] Reuso indebido de la clave detectado
+  [OK] Aislamiento entre comercios
+  [OK] Entrada inválida rechazada
+  [OK] Exceso de peticiones limitado con 429
+  [OK] Mensaje fallido aislado en la DLQ
+
+  10/10 casos cumplen
+======================================================================

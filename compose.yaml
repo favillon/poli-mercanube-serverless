@@ -1,0 +1,17 @@
+# compose.yaml - Floci: emulador local y gratuito de AWS (reemplazo de LocalStack).
+# Arranque:  docker compose up -d     Consola web: http://localhost:4566/_floci/ui
+services:
+  floci:
+    image: floci/floci:latest
+    container_name: floci
+    ports:
+      - "4566:4566"
+    environment:
+      - FLOCI_DEFAULT_REGION=us-east-1
+      - FLOCI_STORAGE_MODE=persistent          # Los recursos sobreviven a un reinicio
+      - FLOCI_SERVICES_LAMBDA_EPHEMERAL=false   # Contenedores calientes: se observa el cold start solo en la 1.a invocación
+      # Descomente para que Floci evalúe las políticas IAM de cada Lambda (mínimo privilegio real):
+      # - FLOCI_SERVICES_IAM_ENFORCEMENT_ENABLED=true
+    volumes:
+      - ./data:/app/data
+      - /var/run/docker.sock:/var/run/docker.sock   # Floci ejecuta cada Lambda en un contenedor Docker
