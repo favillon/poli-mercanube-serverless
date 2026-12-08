@@ -34,7 +34,7 @@ def p(*a):
 
 
 def tf_outputs():
-    out = subprocess.run(["terraform", f"-chdir={os.path.join(RAIZ, 'infra')}", "output", "-json"],
+    out = subprocess.run([os.environ.get("TF_BIN", "terraform"), f"-chdir={os.path.join(RAIZ, 'infra')}", "output", "-json"],
                          capture_output=True, text=True, check=True).stdout
     return {k: v["value"] for k, v in json.loads(out).items()}
 

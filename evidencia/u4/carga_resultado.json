@@ -1,0 +1,68 @@
+{
+  "emulador": "http://127.0.0.1:4599",
+  "fases": [
+    {
+      "fase": "base",
+      "concurrencia": 4,
+      "pedidos": 300,
+      "duracion_s": 7.5,
+      "throughput_rps": 39.9,
+      "errores_5xx": 0,
+      "no_201": 0,
+      "crear_pedido_ms": {
+        "n": 300,
+        "p50": 67.7,
+        "p95": 151.5,
+        "p99": 335.5,
+        "max": 349.2,
+        "media": 79.2
+      },
+      "consultar_pedido_ms": {
+        "n": 300,
+        "p50": 17.1,
+        "p95": 33.7,
+        "p99": 48.3,
+        "max": 286.5,
+        "media": 20.7
+      }
+    },
+    {
+      "fase": "pico_3x",
+      "concurrencia": 12,
+      "pedidos": 900,
+      "duracion_s": 55.2,
+      "throughput_rps": 16.3,
+      "errores_5xx": 0,
+      "no_201": 0,
+      "crear_pedido_ms": {
+        "n": 900,
+        "p50": 443.7,
+        "p95": 1667.3,
+        "p99": 3748.2,
+        "max": 3892.6,
+        "media": 606.4
+      },
+      "consultar_pedido_ms": {
+        "n": 900,
+        "p50": 92.1,
+        "p95": 233.2,
+        "p99": 788.1,
+        "max": 3462.2,
+        "media": 128.8
+      }
+    }
+  ],
+  "frescura": {
+    "eventos_notificados": 1201,
+    "edad_al_notificar_s": {
+      "p50": 64.2,
+      "p95": 67.5,
+      "p99": 68.1
+    }
+  },
+  "slo": {
+    "p95_ms": 800,
+    "p99_ms": 1500
+  },
+  "cumple_slo": false
+}

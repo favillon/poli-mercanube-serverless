@@ -1,0 +1,7 @@
+# Manifiestos GitOps: esquema + políticas
+# comando: bash -c kubeconform -strict -summary -kubernetes-version 1.31.0 -schema-location default -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' gitops/ && conftest test --no-color -p policies/kubernetes gitops/
+# fecha:   2026-12-08T13:40:25-05:00
+
+Summary: 9 resources found in 4 files - Valid: 9, Invalid: 0, Errors: 0, Skipped: 0
+
+63 tests, 63 passed, 0 warnings, 0 failures, 0 exceptions

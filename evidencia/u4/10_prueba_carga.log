@@ -1,0 +1,680 @@
+fase base: 300 pedidos, concurrencia 4
+fase pico_3x: 900 pedidos, concurrencia 12
+Error on request:
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/site-packages/werkzeug/serving.py", line 374, in run_wsgi
+    execute(self.server.app)
+    ~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/werkzeug/serving.py", line 335, in execute
+    application_iter = app(environ, start_response)
+  File "/usr/local/lib/python3.13/site-packages/moto/moto_server/werkzeug_app.py", line 386, in __call__
+    return backend_app(environ, start_response)
+  File "/usr/local/lib/python3.13/site-packages/flask/app.py", line 1536, in __call__
+    return self.wsgi_app(environ, start_response)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/flask/app.py", line 1514, in wsgi_app
+    response = self.handle_exception(e)
+  File "/usr/local/lib/python3.13/site-packages/flask_cors/extension.py", line 206, in wrapped_function
+    return cors_after_request(app_any.make_response(f(*args, **kwargs)))
+                                                    ~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/flask/app.py", line 1511, in wsgi_app
+    response = self.full_dispatch_request()
+  File "/usr/local/lib/python3.13/site-packages/flask/app.py", line 919, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+  File "/usr/local/lib/python3.13/site-packages/flask_cors/extension.py", line 206, in wrapped_function
+    return cors_after_request(app_any.make_response(f(*args, **kwargs)))
+                                                    ~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/flask/app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+  File "/usr/local/lib/python3.13/site-packages/flask/app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/moto/core/utils.py", line 129, in __call__
+    result = self.callback(request, request.raw_url, dict(request.headers))
+  File "/usr/local/lib/python3.13/site-packages/moto/core/responses.py", line 224, in dispatch
+    return cls()._dispatch(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/moto/core/responses.py", line 405, in _dispatch
+    return self.call_action()
+           ~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/site-packages/moto/utilities/aws_headers.py", line 45, in _wrapper
+    response = f(*args, **kwargs)
+  File "/usr/local/lib/python3.13/site-packages/moto/dynamodb/responses.py", line 324, in call_action
+    return super().call_action()
+           ~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/site-packages/moto/core/responses.py", line 489, in call_action
+    response = method()
+  File "/usr/local/lib/python3.13/site-packages/moto/dynamodb/responses.py", line 1530, in transact_write_items
+    self.dynamodb_backend.transact_write_items(transact_items)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/moto/dynamodb/models/__init__.py", line 612, in transact_write_items
+    original_table_state[table_name] = copy.deepcopy(
+    
+  File "/usr/local/lib/python3.13/copy.py", line 163, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/usr/local/lib/python3.13/copy.py", line 260, in _reconstruct
+    state = deepcopy(state, memo)
+  File "/usr/local/lib/python3.13/copy.py", line 137, in deepcopy
+    y = copier(x, memo)
+  File "/usr/local/lib/python3.13/copy.py", line 222, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+                             ~~~~~~~~^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/copy.py", line 163, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/usr/local/lib/python3.13/copy.py", line 286, in _reconstruct
+    value = deepcopy(value, memo)
+  File "/usr/local/lib/python3.13/copy.py", line 137, in deepcopy
+    y = copier(x, memo)
+  File "/usr/local/lib/python3.13/copy.py", line 221, in _deepcopy_dict
+    for key, value in x.items():
+                      ~~~~~~~^^
+RuntimeError: dictionary changed size during iteration
+Error on request:
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/site-packages/werkzeug/serving.py", line 374, in run_wsgi
+    execute(self.server.app)
+    ~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/werkzeug/serving.py", line 335, in execute
+    application_iter = app(environ, start_response)
+  File "/usr/local/lib/python3.13/site-packages/moto/moto_server/werkzeug_app.py", line 386, in __call__
+    return backend_app(environ, start_response)
+  File "/usr/local/lib/python3.13/site-packages/flask/app.py", line 1536, in __call__
+    return self.wsgi_app(environ, start_response)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/flask/app.py", line 1514, in wsgi_app
+    response = self.handle_exception(e)
+  File "/usr/local/lib/python3.13/site-packages/flask_cors/extension.py", line 206, in wrapped_function
+    return cors_after_request(app_any.make_response(f(*args, **kwargs)))
+                                                    ~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/flask/app.py", line 1511, in wsgi_app
+    response = self.full_dispatch_request()
+  File "/usr/local/lib/python3.13/site-packages/flask/app.py", line 919, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+  File "/usr/local/lib/python3.13/site-packages/flask_cors/extension.py", line 206, in wrapped_function
+    return cors_after_request(app_any.make_response(f(*args, **kwargs)))
+                                                    ~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/flask/app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+  File "/usr/local/lib/python3.13/site-packages/flask/app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/moto/core/utils.py", line 129, in __call__
+    result = self.callback(request, request.raw_url, dict(request.headers))
+  File "/usr/local/lib/python3.13/site-packages/moto/core/responses.py", line 224, in dispatch
+    return cls()._dispatch(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/moto/core/responses.py", line 405, in _dispatch
+    return self.call_action()
+           ~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/site-packages/moto/utilities/aws_headers.py", line 45, in _wrapper
+    response = f(*args, **kwargs)
+  File "/usr/local/lib/python3.13/site-packages/moto/dynamodb/responses.py", line 324, in call_action
+    return super().call_action()
+           ~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/site-packages/moto/core/responses.py", line 489, in call_action
+    response = method()
+  File "/usr/local/lib/python3.13/site-packages/moto/dynamodb/responses.py", line 1530, in transact_write_items
+    self.dynamodb_backend.transact_write_items(transact_items)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/moto/dynamodb/models/__init__.py", line 612, in transact_write_items
+    original_table_state[table_name] = copy.deepcopy(
+    
+  File "/usr/local/lib/python3.13/copy.py", line 163, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/usr/local/lib/python3.13/copy.py", line 260, in _reconstruct
+    state = deepcopy(state, memo)
+  File "/usr/local/lib/python3.13/copy.py", line 137, in deepcopy
+    y = copier(x, memo)
+  File "/usr/local/lib/python3.13/copy.py", line 222, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+                             ~~~~~~~~^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/copy.py", line 163, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/usr/local/lib/python3.13/copy.py", line 286, in _reconstruct
+    value = deepcopy(value, memo)
+  File "/usr/local/lib/python3.13/copy.py", line 137, in deepcopy
+    y = copier(x, memo)
+  File "/usr/local/lib/python3.13/copy.py", line 221, in _deepcopy_dict
+    for key, value in x.items():
+                      ~~~~~~~^^
+RuntimeError: dictionary changed size during iteration
+Error on request:
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/site-packages/werkzeug/serving.py", line 374, in run_wsgi
+    execute(self.server.app)
+    ~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/werkzeug/serving.py", line 335, in execute
+    application_iter = app(environ, start_response)
+  File "/usr/local/lib/python3.13/site-packages/moto/moto_server/werkzeug_app.py", line 386, in __call__
+    return backend_app(environ, start_response)
+  File "/usr/local/lib/python3.13/site-packages/flask/app.py", line 1536, in __call__
+    return self.wsgi_app(environ, start_response)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/flask/app.py", line 1514, in wsgi_app
+    response = self.handle_exception(e)
+  File "/usr/local/lib/python3.13/site-packages/flask_cors/extension.py", line 206, in wrapped_function
+    return cors_after_request(app_any.make_response(f(*args, **kwargs)))
+                                                    ~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/flask/app.py", line 1511, in wsgi_app
+    response = self.full_dispatch_request()
+  File "/usr/local/lib/python3.13/site-packages/flask/app.py", line 919, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+  File "/usr/local/lib/python3.13/site-packages/flask_cors/extension.py", line 206, in wrapped_function
+    return cors_after_request(app_any.make_response(f(*args, **kwargs)))
+                                                    ~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/flask/app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+  File "/usr/local/lib/python3.13/site-packages/flask/app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/moto/core/utils.py", line 129, in __call__
+    result = self.callback(request, request.raw_url, dict(request.headers))
+  File "/usr/local/lib/python3.13/site-packages/moto/core/responses.py", line 224, in dispatch
+    return cls()._dispatch(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/moto/core/responses.py", line 405, in _dispatch
+    return self.call_action()
+           ~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/site-packages/moto/utilities/aws_headers.py", line 45, in _wrapper
+    response = f(*args, **kwargs)
+  File "/usr/local/lib/python3.13/site-packages/moto/dynamodb/responses.py", line 324, in call_action
+    return super().call_action()
+           ~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/site-packages/moto/core/responses.py", line 489, in call_action
+    response = method()
+  File "/usr/local/lib/python3.13/site-packages/moto/dynamodb/responses.py", line 1530, in transact_write_items
+    self.dynamodb_backend.transact_write_items(transact_items)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/moto/dynamodb/models/__init__.py", line 612, in transact_write_items
+    original_table_state[table_name] = copy.deepcopy(
+    
+  File "/usr/local/lib/python3.13/copy.py", line 163, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/usr/local/lib/python3.13/copy.py", line 260, in _reconstruct
+    state = deepcopy(state, memo)
+  File "/usr/local/lib/python3.13/copy.py", line 137, in deepcopy
+    y = copier(x, memo)
+  File "/usr/local/lib/python3.13/copy.py", line 222, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+                             ~~~~~~~~^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/copy.py", line 163, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/usr/local/lib/python3.13/copy.py", line 284, in _reconstruct
+    for key, value in dictiter:
+                      ^^^^^^^^
+RuntimeError: dictionary changed size during iteration
+Error on request:
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/site-packages/werkzeug/serving.py", line 374, in run_wsgi
+    execute(self.server.app)
+    ~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/werkzeug/serving.py", line 335, in execute
+    application_iter = app(environ, start_response)
+  File "/usr/local/lib/python3.13/site-packages/moto/moto_server/werkzeug_app.py", line 386, in __call__
+    return backend_app(environ, start_response)
+  File "/usr/local/lib/python3.13/site-packages/flask/app.py", line 1536, in __call__
+    return self.wsgi_app(environ, start_response)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/flask/app.py", line 1514, in wsgi_app
+    response = self.handle_exception(e)
+  File "/usr/local/lib/python3.13/site-packages/flask_cors/extension.py", line 206, in wrapped_function
+    return cors_after_request(app_any.make_response(f(*args, **kwargs)))
+                                                    ~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/flask/app.py", line 1511, in wsgi_app
+    response = self.full_dispatch_request()
+  File "/usr/local/lib/python3.13/site-packages/flask/app.py", line 919, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+  File "/usr/local/lib/python3.13/site-packages/flask_cors/extension.py", line 206, in wrapped_function
+    return cors_after_request(app_any.make_response(f(*args, **kwargs)))
+                                                    ~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/flask/app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+  File "/usr/local/lib/python3.13/site-packages/flask/app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/moto/core/utils.py", line 129, in __call__
+    result = self.callback(request, request.raw_url, dict(request.headers))
+  File "/usr/local/lib/python3.13/site-packages/moto/core/responses.py", line 224, in dispatch
+    return cls()._dispatch(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/moto/core/responses.py", line 405, in _dispatch
+    return self.call_action()
+           ~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/site-packages/moto/utilities/aws_headers.py", line 45, in _wrapper
+    response = f(*args, **kwargs)
+  File "/usr/local/lib/python3.13/site-packages/moto/dynamodb/responses.py", line 324, in call_action
+    return super().call_action()
+           ~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/site-packages/moto/core/responses.py", line 489, in call_action
+    response = method()
+  File "/usr/local/lib/python3.13/site-packages/moto/dynamodb/responses.py", line 1530, in transact_write_items
+    self.dynamodb_backend.transact_write_items(transact_items)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/moto/dynamodb/models/__init__.py", line 612, in transact_write_items
+    original_table_state[table_name] = copy.deepcopy(
+    
+  File "/usr/local/lib/python3.13/copy.py", line 163, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/usr/local/lib/python3.13/copy.py", line 260, in _reconstruct
+    state = deepcopy(state, memo)
+  File "/usr/local/lib/python3.13/copy.py", line 137, in deepcopy
+    y = copier(x, memo)
+  File "/usr/local/lib/python3.13/copy.py", line 222, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+                             ~~~~~~~~^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/copy.py", line 163, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/usr/local/lib/python3.13/copy.py", line 284, in _reconstruct
+    for key, value in dictiter:
+                      ^^^^^^^^
+RuntimeError: dictionary changed size during iteration
+Error on request:
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/site-packages/werkzeug/serving.py", line 374, in run_wsgi
+    execute(self.server.app)
+    ~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/werkzeug/serving.py", line 335, in execute
+    application_iter = app(environ, start_response)
+  File "/usr/local/lib/python3.13/site-packages/moto/moto_server/werkzeug_app.py", line 386, in __call__
+    return backend_app(environ, start_response)
+  File "/usr/local/lib/python3.13/site-packages/flask/app.py", line 1536, in __call__
+    return self.wsgi_app(environ, start_response)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/flask/app.py", line 1514, in wsgi_app
+    response = self.handle_exception(e)
+  File "/usr/local/lib/python3.13/site-packages/flask_cors/extension.py", line 206, in wrapped_function
+    return cors_after_request(app_any.make_response(f(*args, **kwargs)))
+                                                    ~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/flask/app.py", line 1511, in wsgi_app
+    response = self.full_dispatch_request()
+  File "/usr/local/lib/python3.13/site-packages/flask/app.py", line 919, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+  File "/usr/local/lib/python3.13/site-packages/flask_cors/extension.py", line 206, in wrapped_function
+    return cors_after_request(app_any.make_response(f(*args, **kwargs)))
+                                                    ~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/flask/app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+  File "/usr/local/lib/python3.13/site-packages/flask/app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/moto/core/utils.py", line 129, in __call__
+    result = self.callback(request, request.raw_url, dict(request.headers))
+  File "/usr/local/lib/python3.13/site-packages/moto/core/responses.py", line 224, in dispatch
+    return cls()._dispatch(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/moto/core/responses.py", line 405, in _dispatch
+    return self.call_action()
+           ~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/site-packages/moto/utilities/aws_headers.py", line 45, in _wrapper
+    response = f(*args, **kwargs)
+  File "/usr/local/lib/python3.13/site-packages/moto/dynamodb/responses.py", line 324, in call_action
+    return super().call_action()
+           ~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/site-packages/moto/core/responses.py", line 489, in call_action
+    response = method()
+  File "/usr/local/lib/python3.13/site-packages/moto/dynamodb/responses.py", line 1530, in transact_write_items
+    self.dynamodb_backend.transact_write_items(transact_items)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/moto/dynamodb/models/__init__.py", line 612, in transact_write_items
+    original_table_state[table_name] = copy.deepcopy(
+    
+  File "/usr/local/lib/python3.13/copy.py", line 163, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/usr/local/lib/python3.13/copy.py", line 260, in _reconstruct
+    state = deepcopy(state, memo)
+  File "/usr/local/lib/python3.13/copy.py", line 137, in deepcopy
+    y = copier(x, memo)
+  File "/usr/local/lib/python3.13/copy.py", line 222, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+                             ~~~~~~~~^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/copy.py", line 163, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/usr/local/lib/python3.13/copy.py", line 286, in _reconstruct
+    value = deepcopy(value, memo)
+  File "/usr/local/lib/python3.13/copy.py", line 137, in deepcopy
+    y = copier(x, memo)
+  File "/usr/local/lib/python3.13/copy.py", line 221, in _deepcopy_dict
+    for key, value in x.items():
+                      ~~~~~~~^^
+RuntimeError: dictionary changed size during iteration
+Error on request:
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/site-packages/werkzeug/serving.py", line 374, in run_wsgi
+    execute(self.server.app)
+    ~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/werkzeug/serving.py", line 335, in execute
+    application_iter = app(environ, start_response)
+  File "/usr/local/lib/python3.13/site-packages/moto/moto_server/werkzeug_app.py", line 386, in __call__
+    return backend_app(environ, start_response)
+  File "/usr/local/lib/python3.13/site-packages/flask/app.py", line 1536, in __call__
+    return self.wsgi_app(environ, start_response)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/flask/app.py", line 1514, in wsgi_app
+    response = self.handle_exception(e)
+  File "/usr/local/lib/python3.13/site-packages/flask_cors/extension.py", line 206, in wrapped_function
+    return cors_after_request(app_any.make_response(f(*args, **kwargs)))
+                                                    ~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/flask/app.py", line 1511, in wsgi_app
+    response = self.full_dispatch_request()
+  File "/usr/local/lib/python3.13/site-packages/flask/app.py", line 919, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+  File "/usr/local/lib/python3.13/site-packages/flask_cors/extension.py", line 206, in wrapped_function
+    return cors_after_request(app_any.make_response(f(*args, **kwargs)))
+                                                    ~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/flask/app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+  File "/usr/local/lib/python3.13/site-packages/flask/app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/moto/core/utils.py", line 129, in __call__
+    result = self.callback(request, request.raw_url, dict(request.headers))
+  File "/usr/local/lib/python3.13/site-packages/moto/core/responses.py", line 224, in dispatch
+    return cls()._dispatch(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/moto/core/responses.py", line 405, in _dispatch
+    return self.call_action()
+           ~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/site-packages/moto/utilities/aws_headers.py", line 45, in _wrapper
+    response = f(*args, **kwargs)
+  File "/usr/local/lib/python3.13/site-packages/moto/dynamodb/responses.py", line 324, in call_action
+    return super().call_action()
+           ~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/site-packages/moto/core/responses.py", line 489, in call_action
+    response = method()
+  File "/usr/local/lib/python3.13/site-packages/moto/dynamodb/responses.py", line 1530, in transact_write_items
+    self.dynamodb_backend.transact_write_items(transact_items)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/moto/dynamodb/models/__init__.py", line 612, in transact_write_items
+    original_table_state[table_name] = copy.deepcopy(
+    
+  File "/usr/local/lib/python3.13/copy.py", line 163, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/usr/local/lib/python3.13/copy.py", line 260, in _reconstruct
+    state = deepcopy(state, memo)
+  File "/usr/local/lib/python3.13/copy.py", line 137, in deepcopy
+    y = copier(x, memo)
+  File "/usr/local/lib/python3.13/copy.py", line 222, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+                             ~~~~~~~~^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/copy.py", line 163, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/usr/local/lib/python3.13/copy.py", line 286, in _reconstruct
+    value = deepcopy(value, memo)
+  File "/usr/local/lib/python3.13/copy.py", line 137, in deepcopy
+    y = copier(x, memo)
+  File "/usr/local/lib/python3.13/copy.py", line 221, in _deepcopy_dict
+    for key, value in x.items():
+                      ~~~~~~~^^
+RuntimeError: dictionary changed size during iteration
+Error on request:
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/site-packages/werkzeug/serving.py", line 374, in run_wsgi
+    execute(self.server.app)
+    ~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/werkzeug/serving.py", line 335, in execute
+    application_iter = app(environ, start_response)
+  File "/usr/local/lib/python3.13/site-packages/moto/moto_server/werkzeug_app.py", line 386, in __call__
+    return backend_app(environ, start_response)
+  File "/usr/local/lib/python3.13/site-packages/flask/app.py", line 1536, in __call__
+    return self.wsgi_app(environ, start_response)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/flask/app.py", line 1514, in wsgi_app
+    response = self.handle_exception(e)
+  File "/usr/local/lib/python3.13/site-packages/flask_cors/extension.py", line 206, in wrapped_function
+    return cors_after_request(app_any.make_response(f(*args, **kwargs)))
+                                                    ~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/flask/app.py", line 1511, in wsgi_app
+    response = self.full_dispatch_request()
+  File "/usr/local/lib/python3.13/site-packages/flask/app.py", line 919, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+  File "/usr/local/lib/python3.13/site-packages/flask_cors/extension.py", line 206, in wrapped_function
+    return cors_after_request(app_any.make_response(f(*args, **kwargs)))
+                                                    ~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/flask/app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+  File "/usr/local/lib/python3.13/site-packages/flask/app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/moto/core/utils.py", line 129, in __call__
+    result = self.callback(request, request.raw_url, dict(request.headers))
+  File "/usr/local/lib/python3.13/site-packages/moto/core/responses.py", line 224, in dispatch
+    return cls()._dispatch(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/moto/core/responses.py", line 405, in _dispatch
+    return self.call_action()
+           ~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/site-packages/moto/utilities/aws_headers.py", line 45, in _wrapper
+    response = f(*args, **kwargs)
+  File "/usr/local/lib/python3.13/site-packages/moto/dynamodb/responses.py", line 324, in call_action
+    return super().call_action()
+           ~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/site-packages/moto/core/responses.py", line 489, in call_action
+    response = method()
+  File "/usr/local/lib/python3.13/site-packages/moto/dynamodb/responses.py", line 1530, in transact_write_items
+    self.dynamodb_backend.transact_write_items(transact_items)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/moto/dynamodb/models/__init__.py", line 612, in transact_write_items
+    original_table_state[table_name] = copy.deepcopy(
+    
+  File "/usr/local/lib/python3.13/copy.py", line 163, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/usr/local/lib/python3.13/copy.py", line 260, in _reconstruct
+    state = deepcopy(state, memo)
+  File "/usr/local/lib/python3.13/copy.py", line 137, in deepcopy
+    y = copier(x, memo)
+  File "/usr/local/lib/python3.13/copy.py", line 222, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+                             ~~~~~~~~^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/copy.py", line 163, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/usr/local/lib/python3.13/copy.py", line 286, in _reconstruct
+    value = deepcopy(value, memo)
+  File "/usr/local/lib/python3.13/copy.py", line 137, in deepcopy
+    y = copier(x, memo)
+  File "/usr/local/lib/python3.13/copy.py", line 221, in _deepcopy_dict
+    for key, value in x.items():
+                      ~~~~~~~^^
+RuntimeError: dictionary changed size during iteration
+Error on request:
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/site-packages/werkzeug/serving.py", line 374, in run_wsgi
+    execute(self.server.app)
+    ~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/werkzeug/serving.py", line 335, in execute
+    application_iter = app(environ, start_response)
+  File "/usr/local/lib/python3.13/site-packages/moto/moto_server/werkzeug_app.py", line 386, in __call__
+    return backend_app(environ, start_response)
+  File "/usr/local/lib/python3.13/site-packages/flask/app.py", line 1536, in __call__
+    return self.wsgi_app(environ, start_response)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/flask/app.py", line 1514, in wsgi_app
+    response = self.handle_exception(e)
+  File "/usr/local/lib/python3.13/site-packages/flask_cors/extension.py", line 206, in wrapped_function
+    return cors_after_request(app_any.make_response(f(*args, **kwargs)))
+                                                    ~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/flask/app.py", line 1511, in wsgi_app
+    response = self.full_dispatch_request()
+  File "/usr/local/lib/python3.13/site-packages/flask/app.py", line 919, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+  File "/usr/local/lib/python3.13/site-packages/flask_cors/extension.py", line 206, in wrapped_function
+    return cors_after_request(app_any.make_response(f(*args, **kwargs)))
+                                                    ~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/flask/app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+  File "/usr/local/lib/python3.13/site-packages/flask/app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/moto/core/utils.py", line 129, in __call__
+    result = self.callback(request, request.raw_url, dict(request.headers))
+  File "/usr/local/lib/python3.13/site-packages/moto/core/responses.py", line 224, in dispatch
+    return cls()._dispatch(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/moto/core/responses.py", line 405, in _dispatch
+    return self.call_action()
+           ~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/site-packages/moto/utilities/aws_headers.py", line 45, in _wrapper
+    response = f(*args, **kwargs)
+  File "/usr/local/lib/python3.13/site-packages/moto/dynamodb/responses.py", line 324, in call_action
+    return super().call_action()
+           ~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/site-packages/moto/core/responses.py", line 489, in call_action
+    response = method()
+  File "/usr/local/lib/python3.13/site-packages/moto/dynamodb/responses.py", line 1530, in transact_write_items
+    self.dynamodb_backend.transact_write_items(transact_items)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/moto/dynamodb/models/__init__.py", line 612, in transact_write_items
+    original_table_state[table_name] = copy.deepcopy(
+    
+  File "/usr/local/lib/python3.13/copy.py", line 163, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/usr/local/lib/python3.13/copy.py", line 260, in _reconstruct
+    state = deepcopy(state, memo)
+  File "/usr/local/lib/python3.13/copy.py", line 137, in deepcopy
+    y = copier(x, memo)
+  File "/usr/local/lib/python3.13/copy.py", line 222, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+                             ~~~~~~~~^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/copy.py", line 163, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/usr/local/lib/python3.13/copy.py", line 286, in _reconstruct
+    value = deepcopy(value, memo)
+  File "/usr/local/lib/python3.13/copy.py", line 137, in deepcopy
+    y = copier(x, memo)
+  File "/usr/local/lib/python3.13/copy.py", line 221, in _deepcopy_dict
+    for key, value in x.items():
+                      ~~~~~~~^^
+RuntimeError: dictionary changed size during iteration
+Error on request:
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/site-packages/werkzeug/serving.py", line 374, in run_wsgi
+    execute(self.server.app)
+    ~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/werkzeug/serving.py", line 335, in execute
+    application_iter = app(environ, start_response)
+  File "/usr/local/lib/python3.13/site-packages/moto/moto_server/werkzeug_app.py", line 386, in __call__
+    return backend_app(environ, start_response)
+  File "/usr/local/lib/python3.13/site-packages/flask/app.py", line 1536, in __call__
+    return self.wsgi_app(environ, start_response)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/flask/app.py", line 1514, in wsgi_app
+    response = self.handle_exception(e)
+  File "/usr/local/lib/python3.13/site-packages/flask_cors/extension.py", line 206, in wrapped_function
+    return cors_after_request(app_any.make_response(f(*args, **kwargs)))
+                                                    ~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/flask/app.py", line 1511, in wsgi_app
+    response = self.full_dispatch_request()
+  File "/usr/local/lib/python3.13/site-packages/flask/app.py", line 919, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+  File "/usr/local/lib/python3.13/site-packages/flask_cors/extension.py", line 206, in wrapped_function
+    return cors_after_request(app_any.make_response(f(*args, **kwargs)))
+                                                    ~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/flask/app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+  File "/usr/local/lib/python3.13/site-packages/flask/app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/moto/core/utils.py", line 129, in __call__
+    result = self.callback(request, request.raw_url, dict(request.headers))
+  File "/usr/local/lib/python3.13/site-packages/moto/core/responses.py", line 224, in dispatch
+    return cls()._dispatch(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/moto/core/responses.py", line 405, in _dispatch
+    return self.call_action()
+           ~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/site-packages/moto/utilities/aws_headers.py", line 45, in _wrapper
+    response = f(*args, **kwargs)
+  File "/usr/local/lib/python3.13/site-packages/moto/dynamodb/responses.py", line 324, in call_action
+    return super().call_action()
+           ~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/site-packages/moto/core/responses.py", line 489, in call_action
+    response = method()
+  File "/usr/local/lib/python3.13/site-packages/moto/dynamodb/responses.py", line 1530, in transact_write_items
+    self.dynamodb_backend.transact_write_items(transact_items)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/moto/dynamodb/models/__init__.py", line 612, in transact_write_items
+    original_table_state[table_name] = copy.deepcopy(
+    
+  File "/usr/local/lib/python3.13/copy.py", line 163, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/usr/local/lib/python3.13/copy.py", line 260, in _reconstruct
+    state = deepcopy(state, memo)
+  File "/usr/local/lib/python3.13/copy.py", line 137, in deepcopy
+    y = copier(x, memo)
+  File "/usr/local/lib/python3.13/copy.py", line 222, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+                             ~~~~~~~~^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/copy.py", line 163, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/usr/local/lib/python3.13/copy.py", line 284, in _reconstruct
+    for key, value in dictiter:
+                      ^^^^^^^^
+RuntimeError: dictionary changed size during iteration
+drenando la cola con notificar...
+{
+  "emulador": "http://127.0.0.1:4599",
+  "fases": [
+    {
+      "fase": "base",
+      "concurrencia": 4,
+      "pedidos": 300,
+      "duracion_s": 7.5,
+      "throughput_rps": 39.9,
+      "errores_5xx": 0,
+      "no_201": 0,
+      "crear_pedido_ms": {
+        "n": 300,
+        "p50": 67.7,
+        "p95": 151.5,
+        "p99": 335.5,
+        "max": 349.2,
+        "media": 79.2
+      },
+      "consultar_pedido_ms": {
+        "n": 300,
+        "p50": 17.1,
+        "p95": 33.7,
+        "p99": 48.3,
+        "max": 286.5,
+        "media": 20.7
+      }
+    },
+    {
+      "fase": "pico_3x",
+      "concurrencia": 12,
+      "pedidos": 900,
+      "duracion_s": 55.2,
+      "throughput_rps": 16.3,
+      "errores_5xx": 0,
+      "no_201": 0,
+      "crear_pedido_ms": {
+        "n": 900,
+        "p50": 443.7,
+        "p95": 1667.3,
+        "p99": 3748.2,
+        "max": 3892.6,
+        "media": 606.4
+      },
+      "consultar_pedido_ms": {
+        "n": 900,
+        "p50": 92.1,
+        "p95": 233.2,
+        "p99": 788.1,
+        "max": 3462.2,
+        "media": 128.8
+      }
+    }
+  ],
+  "frescura": {
+    "eventos_notificados": 1201,
+    "edad_al_notificar_s": {
+      "p50": 64.2,
+      "p95": 67.5,
+      "p99": 68.1
+    }
+  },
+  "slo": {
+    "p95_ms": 800,
+    "p99_ms": 1500
+  },
+  "cumple_slo": false
+}

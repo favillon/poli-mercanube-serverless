@@ -1,0 +1,4 @@
+# SBOM CycloneDX
+# comando: cyclonedx-py requirements requirements.txt -o build/sbom.cdx.json
+# fecha:   2026-12-08T13:40:13-05:00
+

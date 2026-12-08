@@ -1,0 +1,44 @@
+# servicios.yaml - Tres Services: raíz (Ingress), estable y canary.
+# Argo Rollouts inyecta el selector del hash de cada versión en estable/canary.
+apiVersion: v1
+kind: Service
+metadata: { name: catalogo, namespace: catalogo }
+spec:
+  selector: { app: catalogo }
+  ports: [{ name: http, port: 80, targetPort: http }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: catalogo-estable, namespace: catalogo }
+spec:
+  type: ClusterIP
+  selector: { app: catalogo }
+  ports: [{ name: http, port: 80, targetPort: http }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: catalogo-canary, namespace: catalogo }
+spec:
+  type: ClusterIP
+  selector: { app: catalogo }
+  ports: [{ name: http, port: 80, targetPort: http }]
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: catalogo
+  namespace: catalogo
+  annotations:
+    alb.ingress.kubernetes.io/group.name: mercanube        # Un solo ALB para todas las rutas
+    alb.ingress.kubernetes.io/scheme: internal             # Solo CloudFront llega al ALB
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/healthcheck-path: /salud/lista
+spec:
+  ingressClassName: alb
+  rules:
+    - http:
+        paths:
+          - path: /buscar
+            pathType: Prefix
+            backend:
+              service: { name: catalogo, port: { name: use-annotation } }

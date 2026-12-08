@@ -1,0 +1,53 @@
+# pytest + cobertura (umbral 80 %)
+# comando: python3 -m pytest tests/ -v -p no:warnings --cov=src --cov=scripts/canary.py --cov-report=term --cov-fail-under=80
+# fecha:   2026-12-08T13:40:14-05:00
+
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/claude/poli-mercanube-serverless
+plugins: anyio-4.15.1, platformdirs-4.13.5, cov-7.1.0
+collecting ... collected 26 items
+
+tests/test_canary.py::test_promueve_si_todo_esta_dentro_de_umbral PASSED [  3%]
+tests/test_canary.py::test_revierte_por_tasa_de_error PASSED             [  7%]
+tests/test_canary.py::test_revierte_por_regresion_relativa_de_latencia PASSED [ 11%]
+tests/test_canary.py::test_no_revierte_por_ruido_en_latencias_pequenas PASSED [ 15%]
+tests/test_canary.py::test_revierte_por_p99 PASSED                       [ 19%]
+tests/test_canary.py::test_inconcluso_sin_suficientes_datos PASSED       [ 23%]
+tests/test_canary.py::test_flujo_completo_promueve_al_100 PASSED         [ 26%]
+tests/test_canary.py::test_rollback_en_la_segunda_etapa PASSED           [ 30%]
+tests/test_canary.py::test_extiende_ventana_y_luego_promueve PASSED      [ 34%]
+tests/test_canary.py::test_revierte_si_nunca_hay_datos PASSED            [ 38%]
+tests/test_canary.py::test_ensayo_sintetico_promueve_version_sana PASSED [ 42%]
+tests/test_canary.py::test_ensayo_sintetico_revierte_version_rota PASSED [ 46%]
+tests/test_flujo.py::test_flujo_completo PASSED                          [ 50%]
+tests/test_flujo.py::test_idempotencia_api PASSED                        [ 53%]
+tests/test_flujo.py::test_consumidor_idempotente PASSED                  [ 57%]
+tests/test_flujo.py::test_fallo_reporta_item PASSED                      [ 61%]
+tests/test_flujo.py::test_aislamiento_tenants PASSED                     [ 65%]
+tests/test_flujo.py::test_validaciones PASSED                            [ 69%]
+tests/test_minimo_privilegio.py::test_permisos_coinciden_con_matriz_aprobada[consultar_pedido] PASSED [ 73%]
+tests/test_minimo_privilegio.py::test_permisos_coinciden_con_matriz_aprobada[crear_pedido] PASSED [ 76%]
+tests/test_minimo_privilegio.py::test_permisos_coinciden_con_matriz_aprobada[notificar] PASSED [ 80%]
+tests/test_minimo_privilegio.py::test_acciones_prohibidas_por_funcion[consultar_pedido] PASSED [ 84%]
+tests/test_minimo_privilegio.py::test_acciones_prohibidas_por_funcion[crear_pedido] PASSED [ 88%]
+tests/test_minimo_privilegio.py::test_acciones_prohibidas_por_funcion[notificar] PASSED [ 92%]
+tests/test_minimo_privilegio.py::test_s3_acotado_al_prefijo_de_comprobantes PASSED [ 96%]
+tests/test_minimo_privilegio.py::test_solo_xray_usa_comodin PASSED       [100%]/usr/local/lib/python3.13/site-packages/coverage/inorout.py:577: CoverageWarning: Module scripts/canary.py was never imported. (module-not-imported); see https://coverage.readthedocs.io/en/7.18.0/messages.html#warning-module-not-imported
+  self.warn(f"Module {pkg} was never imported.", slug="module-not-imported")
+
+
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.13.18-final-0 _______________
+
+Name                      Stmts   Miss  Cover
+---------------------------------------------
+src/comun.py                 35      1    97%
+src/consultar_pedido.py      17      1    94%
+src/crear_pedido.py          94      6    94%
+src/notificar.py             61      2    97%
+---------------------------------------------
+TOTAL                       207     10    95%
+Required test coverage of 80% reached. Total coverage: 95.17%
+============================== 26 passed in 1.63s ==============================

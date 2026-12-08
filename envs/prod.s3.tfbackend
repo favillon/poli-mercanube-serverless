@@ -1,0 +1,6 @@
+# Backend remoto del ambiente prod (bucket creado por bootstrap/ de la entrega 1).
+bucket       = "mercanube-tfstate-prod"
+key          = "serverless-pedidos/terraform.tfstate"
+region       = "us-east-1"
+encrypt      = true
+use_lockfile = true

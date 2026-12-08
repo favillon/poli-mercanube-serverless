@@ -27,6 +27,7 @@ resource "aws_secretsmanager_secret_version" "config" {
 # ---------- Roles IAM ----------
 data "aws_iam_policy_document" "asumir_lambda" {
   statement {
+    sid     = "ConfianzaLambda"
     actions = ["sts:AssumeRole"]
     principals {
       type        = "Service"
@@ -49,8 +50,17 @@ resource "aws_iam_role" "lambda" {
 data "aws_iam_policy_document" "logs" {
   for_each = toset(local.funciones)
   statement {
+    sid       = "EscribirLogsPropios"
     actions   = ["logs:CreateLogStream", "logs:PutLogEvents"]
     resources = ["${aws_cloudwatch_log_group.lambda[each.key].arn}:*"]
+  }
+  # Excepción documentada: X-Ray no admite permisos a nivel de recurso, por eso
+  # exige "*". La política OPA (policies/terraform/iam.rego) permite el comodín
+  # SOLO para estas dos acciones y rechaza cualquier otro.
+  statement {
+    sid       = "TrazasXRay"
+    actions   = ["xray:PutTraceSegments", "xray:PutTelemetryRecords"]
+    resources = ["*"]
   }
 }
 

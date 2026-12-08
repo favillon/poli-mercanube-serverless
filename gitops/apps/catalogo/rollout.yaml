@@ -1,0 +1,95 @@
+# rollout.yaml - Microservicio Catálogo con despliegue canary (Argo Rollouts).
+# Reemplaza al Deployment de la entrega 1. ArgoCD sincroniza este archivo desde Git;
+# el pipeline solo cambia la etiqueta (digest) de la imagen mediante un PR.
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: catalogo
+  namespace: catalogo
+  labels: { app: catalogo, equipo: catalogo }
+spec:
+  replicas: 2                      # KEDA/HPA ajusta este valor (2 a 10)
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels: { app: catalogo }
+  strategy:
+    canary:
+      canaryService: catalogo-canary
+      stableService: catalogo-estable
+      trafficRouting:
+        alb:                       # El ALB reparte por peso entre los dos Target Groups
+          ingress: catalogo
+          servicePort: 80
+          rootService: catalogo
+      # Análisis en segundo plano durante TODO el canary: si falla, rollback inmediato.
+      analysis:
+        templates:
+          - templateName: slo-http
+        startingStep: 1
+        args:
+          - name: servicio
+            value: catalogo
+          - name: hash-canary
+            valueFrom:
+              podTemplateHashValue: Latest
+      steps:
+        - setWeight: 10
+        - pause: { duration: 5m }
+        - setWeight: 25
+        - pause: { duration: 5m }
+        - setWeight: 50
+        - pause: { duration: 10m }
+        - setWeight: 100
+      # Mantiene la versión anterior viva 10 min tras promover: rollback instantáneo.
+      scaleDownDelaySeconds: 600
+      abortScaleDownDelaySeconds: 30
+      maxSurge: "25%"
+      maxUnavailable: 0            # Nunca baja de la capacidad pedida (disponibilidad)
+  template:
+    metadata:
+      labels: { app: catalogo, equipo: catalogo }
+    spec:
+      serviceAccountName: catalogo   # Rol IAM propio vía EKS Pod Identity (mínimo privilegio)
+      automountServiceAccountToken: false
+      # Alta disponibilidad: réplicas repartidas entre zonas y entre nodos.
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector: { matchLabels: { app: catalogo } }
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector: { matchLabels: { app: catalogo } }
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile: { type: RuntimeDefault }
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: catalogo
+          # Siempre por digest: la imagen promovida es exactamente la que se escaneó.
+          image: 111122223333.dkr.ecr.us-east-1.amazonaws.com/mercanube/catalogo@sha256:3f1c9a8e2b7d4c6a5e0f9b8a7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b9c8d
+          ports:
+            - { name: http, containerPort: 8080 }
+          env:
+            - { name: OTEL_SERVICE_NAME, value: catalogo }
+            - { name: OTEL_EXPORTER_OTLP_ENDPOINT, value: "http://adot-collector.observabilidad:4317" }
+          resources:
+            requests: { cpu: 250m, memory: 256Mi }
+            limits: { cpu: "1", memory: 512Mi }
+          readinessProbe:
+            httpGet: { path: /salud/lista, port: http }
+            periodSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet: { path: /salud/viva, port: http }
+            periodSeconds: 10
+            failureThreshold: 3
+          lifecycle:
+            preStop:                 # Da tiempo al ALB a sacar el pod antes de apagarlo
+              exec: { command: ["sleep", "10"] }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }

@@ -1,0 +1,6 @@
+# Políticas OPA sobre el plan de PROD - versión SIN protección contra borrado en la tabla de idempotencia
+# comando: conftest test -p policies/terraform plan-prod.json
+
+FAIL - /tmp/p.json - main - aws_dynamodb_table.idempotencia: en prod la protección contra borrado es obligatoria
+
+12 tests, 11 passed, 0 warnings, 1 failure, 0 exceptions
