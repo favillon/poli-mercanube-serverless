@@ -1,0 +1,60 @@
+# escalado-ha.yaml - Autoescalado y protección ante interrupciones.
+# KEDA escala el Rollout (no un Deployment): por calendario antes de los picos
+# conocidos y por CPU durante el pico (entrega 1, ahora apuntando al Rollout).
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: catalogo
+  namespace: catalogo
+spec:
+  scaleTargetRef:
+    apiVersion: argoproj.io/v1alpha1
+    kind: Rollout
+    name: catalogo
+  minReplicaCount: 2                 # Una réplica por zona como mínimo
+  maxReplicaCount: 10
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleUp:   { stabilizationWindowSeconds: 0,   policies: [{ type: Percent, value: 100, periodSeconds: 30 }] }
+        scaleDown: { stabilizationWindowSeconds: 300, policies: [{ type: Pods,    value: 1,   periodSeconds: 60 }] }
+  triggers:
+    - type: cron                     # Black Friday: capacidad lista 2 h antes
+      metadata: { timezone: America/Bogota, start: "0 22 26 11 *", end: "0 2 28 11 *", desiredReplicas: "6" }
+    - type: cpu
+      metricType: Utilization
+      metadata: { value: "60" }
+---
+# Durante un drenaje de nodo (Karpenter consolida o reemplaza un spot) nunca
+# quedan menos de una réplica disponible.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: catalogo
+  namespace: catalogo
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: { app: catalogo }
+---
+# Solo el ALB (vía subredes de la VPC) y el colector de trazas hablan con Catálogo.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: catalogo
+  namespace: catalogo
+spec:
+  podSelector: { matchLabels: { app: catalogo } }
+  policyTypes: ["Ingress", "Egress"]
+  ingress:
+    - from:
+        - ipBlock: { cidr: 10.0.0.0/16 }
+      ports: [{ port: 8080, protocol: TCP }]
+  egress:
+    - to:
+        - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: observabilidad } }
+      ports: [{ port: 4317, protocol: TCP }]
+    - to:
+        - ipBlock: { cidr: 10.0.20.0/23 }   # Subredes de datos: PostgreSQL y Redis
+      ports: [{ port: 5432, protocol: TCP }, { port: 6379, protocol: TCP }]
+    - ports: [{ port: 53, protocol: UDP }, { port: 53, protocol: TCP }]

@@ -56,3 +56,8 @@ Thumbs.db
 
 # --- Claude Code (config local) ---
 .claude/settings.local.json
+
+# --- Entrega 4: valores por ambiente sin secretos (sí se versionan) ---
+!envs/*.tfvars
+# Evidencias generadas por el pipeline local
+!evidencia/u4/*.log

@@ -1,0 +1,76 @@
+# Plan local + políticas OPA sobre el plan
+# comando: bash -c cd infra && tofu plan -input=false -no-color -refresh=false -lock=false -state=/tmp/tmp.zMCsB4bXf4/vacio.tfstate -var-file=../envs/local.tfvars -var usar_emulador=true -out=/tmp/plan-local.bin | grep -E '^Plan:|will be created' | sed 's/^ *//' && tofu show -json /tmp/plan-local.bin > /tmp/plan-local.json && conftest test --no-color -p ../policies/terraform /tmp/plan-local.json
+# fecha:   2026-12-08T17:38:46-0500
+
+# aws_api_gateway_api_key.tenant["tenant_0001"] will be created
+# aws_api_gateway_api_key.tenant["tenant_0002"] will be created
+# aws_api_gateway_deployment.d will be created
+# aws_api_gateway_integration.i["consulta"] will be created
+# aws_api_gateway_integration.i["crear"] will be created
+# aws_api_gateway_method.m["consulta"] will be created
+# aws_api_gateway_method.m["crear"] will be created
+# aws_api_gateway_method_settings.todos will be created
+# aws_api_gateway_request_validator.completo will be created
+# aws_api_gateway_resource.pedido will be created
+# aws_api_gateway_resource.pedidos will be created
+# aws_api_gateway_rest_api.api will be created
+# aws_api_gateway_stage.dev will be created
+# aws_api_gateway_usage_plan.comercios will be created
+# aws_api_gateway_usage_plan_key.tenant["tenant_0001"] will be created
+# aws_api_gateway_usage_plan_key.tenant["tenant_0002"] will be created
+# aws_cloudwatch_composite_alarm.burn_lento will be created
+# aws_cloudwatch_composite_alarm.burn_rapido will be created
+# aws_cloudwatch_dashboard.pedidos will be created
+# aws_cloudwatch_log_group.api_acceso will be created
+# aws_cloudwatch_log_group.lambda["consultar-pedido"] will be created
+# aws_cloudwatch_log_group.lambda["crear-pedido"] will be created
+# aws_cloudwatch_log_group.lambda["notificar"] will be created
+# aws_cloudwatch_metric_alarm.burn_rate["lenta_corta"] will be created
+# aws_cloudwatch_metric_alarm.burn_rate["lenta_larga"] will be created
+# aws_cloudwatch_metric_alarm.burn_rate["rapida_corta"] will be created
+# aws_cloudwatch_metric_alarm.burn_rate["rapida_larga"] will be created
+# aws_cloudwatch_metric_alarm.cola_atrasada will be created
+# aws_cloudwatch_metric_alarm.dlq_con_mensajes will be created
+# aws_cloudwatch_metric_alarm.errores_lambda["consultar-pedido"] will be created
+# aws_cloudwatch_metric_alarm.errores_lambda["crear-pedido"] will be created
+# aws_cloudwatch_metric_alarm.errores_lambda["notificar"] will be created
+# aws_cloudwatch_metric_alarm.frescura_p99 will be created
+# aws_cloudwatch_metric_alarm.latencia_p95 will be created
+# aws_cloudwatch_metric_alarm.latencia_p99 will be created
+# aws_cloudwatch_metric_alarm.throttles["consultar-pedido"] will be created
+# aws_cloudwatch_metric_alarm.throttles["crear-pedido"] will be created
+# aws_cloudwatch_metric_alarm.throttles["notificar"] will be created
+# aws_dynamodb_table.idempotencia will be created
+# aws_dynamodb_table.pedidos will be created
+# aws_iam_role.lambda["consultar-pedido"] will be created
+# aws_iam_role.lambda["crear-pedido"] will be created
+# aws_iam_role.lambda["notificar"] will be created
+# aws_iam_role_policy.lambda["consultar-pedido"] will be created
+# aws_iam_role_policy.lambda["crear-pedido"] will be created
+# aws_iam_role_policy.lambda["notificar"] will be created
+# aws_lambda_alias.vivo["consultar-pedido"] will be created
+# aws_lambda_alias.vivo["crear-pedido"] will be created
+# aws_lambda_alias.vivo["notificar"] will be created
+# aws_lambda_event_source_mapping.eventos will be created
+# aws_lambda_function.fn["consultar-pedido"] will be created
+# aws_lambda_function.fn["crear-pedido"] will be created
+# aws_lambda_function.fn["notificar"] will be created
+# aws_lambda_permission.api["consulta"] will be created
+# aws_lambda_permission.api["crear"] will be created
+# aws_s3_bucket.comprobantes will be created
+# aws_s3_bucket_lifecycle_configuration.comprobantes will be created
+# aws_s3_bucket_public_access_block.comprobantes will be created
+# aws_s3_bucket_server_side_encryption_configuration.comprobantes will be created
+# aws_s3_bucket_versioning.comprobantes will be created
+# aws_secretsmanager_secret.config will be created
+# aws_secretsmanager_secret_version.config will be created
+# aws_sns_topic.alertas will be created
+# aws_sqs_queue.eventos will be created
+# aws_sqs_queue.eventos_dlq will be created
+# aws_sqs_queue_redrive_allow_policy.dlq will be created
+# random_password.api_key["tenant_0001"] will be created
+# random_password.api_key["tenant_0002"] will be created
+# random_password.firma_hmac will be created
+Plan: 69 to add, 0 to change, 0 to destroy.
+
+12 tests, 12 passed, 0 warnings, 0 failures, 0 exceptions

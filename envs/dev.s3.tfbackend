@@ -1,0 +1,6 @@
+# Backend remoto del ambiente dev (bucket creado por bootstrap/ de la entrega 1).
+bucket       = "mercanube-tfstate-dev"
+key          = "serverless-pedidos/terraform.tfstate"
+region       = "us-east-1"
+encrypt      = true
+use_lockfile = true

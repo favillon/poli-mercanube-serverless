@@ -1,0 +1,58 @@
+# analysis-template.yaml - Criterios de promoción y rollback del canary en EKS.
+# Son los MISMOS que usa scripts/canary.py para las Lambdas.
+# Las métricas salen de OpenTelemetry -> Amazon Managed Service for Prometheus.
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: slo-http
+  namespace: catalogo
+spec:
+  args:
+    - name: servicio
+    - name: hash-canary
+  metrics:
+    # 1. Tasa de éxito (no 5XX) de los pods canary >= 99 %.
+    - name: tasa-exito
+      interval: 1m
+      count: 5
+      failureLimit: 1              # Un minuto malo se tolera; dos seguidos revierten
+      successCondition: len(result) == 0 || result[0] >= 0.99
+      provider:
+        prometheus:
+          address: https://aps-workspaces.us-east-1.amazonaws.com/workspaces/ws-mercanube
+          authentication:
+            sigv4: { region: us-east-1 }
+          query: |
+            sum(rate(http_server_request_duration_seconds_count{service_name="{{args.servicio}}",
+                 pod_template_hash="{{args.hash-canary}}", http_response_status_code!~"5.."}[2m]))
+            /
+            sum(rate(http_server_request_duration_seconds_count{service_name="{{args.servicio}}",
+                 pod_template_hash="{{args.hash-canary}}"}[2m]))
+    # 2. p95 de latencia de la canary <= 800 ms (RNF-03).
+    - name: latencia-p95
+      interval: 1m
+      count: 5
+      failureLimit: 1
+      successCondition: len(result) == 0 || result[0] <= 0.8
+      provider:
+        prometheus:
+          address: https://aps-workspaces.us-east-1.amazonaws.com/workspaces/ws-mercanube
+          authentication:
+            sigv4: { region: us-east-1 }
+          query: |
+            histogram_quantile(0.95, sum by (le) (rate(http_server_request_duration_seconds_bucket{
+              service_name="{{args.servicio}}", pod_template_hash="{{args.hash-canary}}"}[2m])))
+    # 3. p99 de latencia de la canary <= 1,5 s (cola de la distribución).
+    - name: latencia-p99
+      interval: 1m
+      count: 5
+      failureLimit: 1
+      successCondition: len(result) == 0 || result[0] <= 1.5
+      provider:
+        prometheus:
+          address: https://aps-workspaces.us-east-1.amazonaws.com/workspaces/ws-mercanube
+          authentication:
+            sigv4: { region: us-east-1 }
+          query: |
+            histogram_quantile(0.99, sum by (le) (rate(http_server_request_duration_seconds_bucket{
+              service_name="{{args.servicio}}", pod_template_hash="{{args.hash-canary}}"}[2m])))

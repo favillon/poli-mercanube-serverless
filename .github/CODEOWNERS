@@ -1,0 +1,7 @@
+# Cambios sensibles requieren aprobación del equipo de plataforma (separación de funciones).
+/infra/seguridad.tf       @favillon
+/policies/                @favillon
+/.checkov.yaml            @favillon
+/tests/test_minimo_privilegio.py @favillon
+/.github/workflows/       @favillon
+/envs/prod.tfvars         @favillon

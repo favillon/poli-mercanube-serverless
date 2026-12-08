@@ -1,0 +1,335 @@
+# ci-cd.yml - Pipeline de MercaNube serverless (entrega 4).
+#
+#   PR a main ............ 1 build reproducible -> 2 pruebas -> 3 seguridad -> 4 IaC/plan
+#                          -> 5 despliegue efímero en Floci + E2E + verificación de idempotencia
+#   push a main .......... lo anterior + 6 dev (AWS) -> 7 prod (aprobación manual + canary)
+#
+# Principios:
+#   * El artefacto se construye UNA vez (job build) y se promueve por SHA-256.
+#   * Ninguna llave fija: AWS se alcanza con OIDC y roles de corta duración.
+#   * Cualquier validación en rojo detiene el pipeline; no existen "warnings aceptados"
+#     fuera de los archivos de excepciones versionados (.checkov.yaml).
+name: ci-cd
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-cd-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  PYTHON_VERSION: "3.12"
+  TOFU_VERSION: "1.10.7"
+  SOURCE_DATE_EPOCH: "315532800" # Fecha fija para el zip determinista
+  TF_IN_AUTOMATION: "true"
+  TF_BIN: tofu
+
+jobs:
+  # ---------------------------------------------------------------- 1. BUILD
+  build:
+    name: 1 · Build reproducible + SBOM
+    runs-on: ubuntu-24.04
+    outputs:
+      sha256: ${{ steps.build.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - name: Construir dos veces y exigir el mismo SHA-256
+        id: build
+        run: |
+          python scripts/build_reproducible.py --verificar | tee build/resultado.json
+          echo "sha256=$(jq -r .sha256 build/resultado.json)" >> "$GITHUB_OUTPUT"
+      - name: SBOM CycloneDX de las dependencias en ejecución
+        run: cyclonedx-py requirements requirements.txt -o build/sbom.cdx.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: artefacto-lambda
+          path: |
+            build/funciones.zip
+            build/funciones.zip.sha256
+            build/sbom.cdx.json
+          if-no-files-found: error
+          retention-days: 30
+
+  # ---------------------------------------------------------------- 2. PRUEBAS
+  pruebas:
+    name: 2 · Pruebas unitarias, canary y mínimo privilegio
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - name: pytest con cobertura (umbral 80 %)
+        run: |
+          pytest tests/ --junitxml=reportes/junit.xml \
+            --cov=src --cov=scripts/canary.py --cov-report=term --cov-fail-under=80
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reporte-pruebas
+          path: reportes/
+
+  # ---------------------------------------------------------------- 3. SEGURIDAD
+  seguridad:
+    name: 3 · DevSecOps (secretos, dependencias, IaC, políticas)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # Gitleaks revisa todo el historial, no solo el último commit
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - name: Instalar gitleaks, conftest y kubeconform (versiones fijadas)
+        run: |
+          curl -sSL https://github.com/gitleaks/gitleaks/releases/download/v8.21.2/gitleaks_8.21.2_linux_x64.tar.gz | tar xz -C /usr/local/bin gitleaks
+          curl -sSL https://github.com/open-policy-agent/conftest/releases/download/v0.56.0/conftest_0.56.0_Linux_x86_64.tar.gz | tar xz -C /usr/local/bin conftest
+          curl -sSL https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-linux-amd64.tar.gz | tar xz -C /usr/local/bin kubeconform
+      - name: Secretos en el código y en el historial (Gitleaks)
+        run: gitleaks detect --source . --redact --verbose
+      - name: Vulnerabilidades en dependencias (pip-audit / OSV)
+        run: pip-audit -r requirements.txt -r requirements-dev.txt --strict
+      - name: Análisis estático de IaC (Checkov aislado, excepciones en .checkov.yaml)
+        # Checkov se instala con pipx en su propio entorno: es una herramienta, no una
+        # dependencia del proyecto, y arrastra paquetes con CVE (asteval, ecdsa) que no
+        # deben mezclarse con lo que se audita y se despliega.
+        run: |
+          pipx install checkov==3.4.14
+          checkov -d infra --config-file .checkov.yaml
+      - name: Políticas como código - pruebas de las propias políticas
+        run: |
+          conftest verify -p policies/iam
+          conftest verify -p policies/terraform
+      - name: Políticas como código - mínimo privilegio sobre el HCL
+        run: conftest test --parser hcl2 -p policies/iam --namespace iam infra/seguridad.tf
+      - name: Las políticas SÍ detienen un ejemplo inseguro (debe fallar)
+        run: |
+          if conftest test --parser hcl2 -p policies/iam --namespace iam policies/ejemplos/inseguro.tf; then
+            echo "::error::La política no detectó el ejemplo inseguro"; exit 1
+          fi
+      - name: Manifiestos GitOps (esquema + políticas Kubernetes)
+        run: |
+          kubeconform -strict -summary -kubernetes-version 1.31.0 -schema-location default \
+            -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' gitops/
+          conftest test -p policies/kubernetes gitops/
+
+  # ---------------------------------------------------------------- 4. IaC
+  iac:
+    name: 4 · IaC - formato, validación, lint y plan con políticas
+    runs-on: ubuntu-24.04
+    needs: build
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: artefacto-lambda
+          path: build
+      - uses: opentofu/setup-opentofu@v1
+        with:
+          tofu_version: ${{ env.TOFU_VERSION }}
+          tofu_wrapper: false
+      - uses: terraform-linters/setup-tflint@v4
+        with:
+          tflint_version: v0.54.0
+      - name: Instalar conftest
+        run: curl -sSL https://github.com/open-policy-agent/conftest/releases/download/v0.56.0/conftest_0.56.0_Linux_x86_64.tar.gz | tar xz -C /usr/local/bin conftest
+      - name: fmt + init + validate + tflint
+        working-directory: infra
+        run: |
+          tofu fmt -check -recursive -diff
+          tofu init -input=false -backend=false
+          tofu validate
+          tflint --config ../.tflint.hcl --init && tflint --config ../.tflint.hcl --format compact
+      - name: Plan por ambiente + políticas OPA sobre el plan
+        working-directory: infra
+        run: |
+          for amb in local prod; do
+            tofu plan -input=false -no-color -var-file=../envs/$amb.tfvars -var usar_emulador=true \
+              -refresh=false -out=plan-$amb.bin > plan-$amb.txt
+            tofu show -json plan-$amb.bin > plan-$amb.json
+            conftest test -p ../policies/terraform plan-$amb.json
+            grep -E "^Plan:" plan-$amb.txt >> "$GITHUB_STEP_SUMMARY"
+          done
+
+  # ---------------------------------------------------------------- 5. DESPLIEGUE EFÍMERO
+  integracion:
+    name: 5 · Despliegue automatizado en Floci + E2E + idempotencia
+    runs-on: ubuntu-24.04
+    needs: [build, pruebas, seguridad, iac]
+    services:
+      floci:
+        image: floci/floci:latest
+        ports: ["4566:4566"]
+        env:
+          FLOCI_DEFAULT_REGION: us-east-1
+          FLOCI_SERVICES_IAM_ENFORCEMENT_ENABLED: "true" # Floci evalúa las políticas IAM reales
+        volumes:
+          - /var/run/docker.sock:/var/run/docker.sock # Floci ejecuta cada Lambda en un contenedor
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: artefacto-lambda
+          path: build
+      - name: Verificar que se despliega el artefacto construido (mismo SHA-256)
+        run: |
+          echo "${{ needs.build.outputs.sha256 }}  build/funciones.zip" | sha256sum -c -
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: pip install boto3 && docker pull public.ecr.aws/lambda/python:3.12
+      - uses: opentofu/setup-opentofu@v1
+        with:
+          tofu_version: ${{ env.TOFU_VERSION }}
+          tofu_wrapper: false
+      - name: Esperar a Floci
+        run: timeout 60 bash -c 'until curl -sf localhost:4566/_floci/health; do sleep 2; done'
+      - name: Apply (despliegue automatizado)
+        working-directory: infra
+        run: |
+          tofu init -input=false -backend=false
+          tofu apply -input=false -auto-approve -var-file=../envs/local.tfvars
+      - name: Pruebas de punta a punta (10 casos)
+        run: python scripts/pruebas_e2e.py
+      - name: Idempotencia - un segundo plan no debe tener cambios (exit 0)
+        working-directory: infra
+        run: tofu plan -input=false -detailed-exitcode -var-file=../envs/local.tfvars
+      - name: Canary en el emulador (EXPERIMENTAL - soporte de alias en Floci no verificado)
+        id: ensayo
+        # No bloquea: la lógica del canary está cubierta por 12 pruebas unitarias
+        # (tests/test_canary.py); este paso comprueba si Floci soporta pesos de alias.
+        # Su resultado queda en el resumen de la ejecución.
+        continue-on-error: true
+        run: |
+          python scripts/canary_ensayo.py --endpoint http://localhost:4566 \
+            --funcion mercanube-local-crear-pedido
+      - name: Resultado del ensayo del canary en el resumen
+        if: always()
+        env:
+          RESULTADO: ${{ steps.ensayo.outcome }}
+        run: |
+          echo "Ensayo del canary en Floci (experimental) - resultado: $RESULTADO" >> "$GITHUB_STEP_SUMMARY"
+      - name: Logs de Floci (solo si algo falló)
+        if: failure()
+        run: docker logs --tail 300 "${{ job.services.floci.id }}" 2>&1 | tee evidencia/floci.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evidencia-integracion
+          path: evidencia/
+
+  # ---------------------------------------------------------------- 6. DEV
+  desplegar-dev:
+    name: 6 · Desplegar en dev (AWS)
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    needs: [build, integracion]
+    environment: dev
+    permissions:
+      id-token: write # OIDC: credenciales temporales, sin llaves en el repositorio
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: artefacto-lambda
+          path: build
+      - run: echo "${{ needs.build.outputs.sha256 }}  build/funciones.zip" | sha256sum -c -
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.ROL_DESPLIEGUE_DEV }}
+          aws-region: us-east-1
+      - uses: opentofu/setup-opentofu@v1
+        with:
+          tofu_version: ${{ env.TOFU_VERSION }}
+          tofu_wrapper: false
+      - name: Apply en dev
+        working-directory: infra
+        run: |
+          cp ../envs/backend_s3.tf .   # el backend S3 solo existe en AWS real
+          tofu init -input=false -backend-config=../envs/dev.s3.tfbackend
+          tofu apply -input=false -auto-approve -var-file=../envs/dev.tfvars
+      - name: Canary en dev (ventanas cortas)
+        run: |
+          pip install boto3
+          for fn in crear-pedido consultar-pedido notificar; do
+            v=$(aws lambda list-versions-by-function --function-name mercanube-dev-$fn \
+                  --query 'Versions[-1].Version' --output text)
+            python scripts/canary.py --funcion mercanube-dev-$fn --version-nueva "$v"
+          done
+
+  # ---------------------------------------------------------------- 7. PROD
+  desplegar-prod:
+    name: 7 · Desplegar en prod (aprobación + canary 10/25/50/100)
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    needs: [build, desplegar-dev]
+    environment: produccion # Environment protegido: revisores obligatorios, distintos al autor
+    permissions:
+      id-token: write
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: artefacto-lambda
+          path: build
+      - run: echo "${{ needs.build.outputs.sha256 }}  build/funciones.zip" | sha256sum -c -
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.ROL_DESPLIEGUE_PROD }}
+          aws-region: us-east-1
+      - uses: opentofu/setup-opentofu@v1
+        with:
+          tofu_version: ${{ env.TOFU_VERSION }}
+          tofu_wrapper: false
+      - name: Guardrail - presupuesto de error disponible
+        # Si el SLO ya está consumiendo su presupuesto (alarma de burn rate en ALARM),
+        # se congela el despliegue: primero estabilidad, después funcionalidades nuevas.
+        run: |
+          estado=$(aws cloudwatch describe-alarms --alarm-types CompositeAlarm \
+            --alarm-name-prefix mercanube-prod-slo-burn --state-value ALARM \
+            --query 'length(CompositeAlarms)' --output text)
+          if [ "$estado" != "0" ]; then
+            echo "::error::Presupuesto de error en consumo acelerado: despliegue congelado"; exit 1
+          fi
+      - name: Apply en prod (publica versiones; el alias sigue en la estable)
+        working-directory: infra
+        run: |
+          cp ../envs/backend_s3.tf .   # el backend S3 solo existe en AWS real
+          tofu init -input=false -backend-config=../envs/prod.s3.tfbackend
+          tofu apply -input=false -auto-approve -var-file=../envs/prod.tfvars
+      - name: Canary con análisis y rollback automático
+        id: canary
+        run: |
+          pip install boto3
+          for fn in crear-pedido consultar-pedido notificar; do
+            v=$(aws lambda list-versions-by-function --function-name mercanube-prod-$fn \
+                  --query 'Versions[-1].Version' --output text)
+            python scripts/canary.py --funcion mercanube-prod-$fn --version-nueva "$v" | tee -a canary.log
+          done
+      - name: Abrir incidente si el canary revirtió
+        if: failure() && steps.canary.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create --title "Rollback automático en prod (${GITHUB_SHA::7})" \
+            --label incidente --body "El canary revirtió. Análisis:\n\n\`\`\`\n$(tail -20 canary.log)\n\`\`\`"

@@ -1,0 +1,16 @@
+digraph C {
+  graph [rankdir=LR, fontname="DejaVu Sans", nodesep=0.3, ranksep=0.35, pad=0.2, bgcolor="white"];
+  node  [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=9, margin="0.1,0.06", color="#9db4cf", fillcolor="#f4f7fb"];
+  edge  [color="#5a6b80", arrowsize=0.7, fontname="DejaVu Sans", fontsize=8];
+  ini [label="Versión N+1\npublicada\n(alias en N)", fillcolor="#ffffff"];
+  e1 [label="10 %\n5 min"]; g1 [label="Análisis", shape=diamond, fillcolor="#ffffff", fontsize=8];
+  e2 [label="25 %\n5 min"]; g2 [label="Análisis", shape=diamond, fillcolor="#ffffff", fontsize=8];
+  e3 [label="50 %\n10 min"]; g3 [label="Análisis", shape=diamond, fillcolor="#ffffff", fontsize=8];
+  ok [label="100 %\npromovida\nN queda 10 min\npara rollback", fillcolor="#eef7f1", color="#93c9a8"];
+  rb [label="ROLLBACK\nUpdateAlias → 100 % a N\n(< 1 s, sin redesplegar)\nissue de incidente", fillcolor="#fdeeee", color="#e39a9a"];
+  ini -> e1 -> g1; g1 -> e2 [label="pasa"]; e2 -> g2; g2 -> e3 [label="pasa"]; e3 -> g3; g3 -> ok [label="pasa"];
+  {g1 g2 g3} -> rb [label="falla", color="#c0504d", fontcolor="#c0504d"];
+  g1 -> g1 [label="inconcluso\n(< 50 inv.)\nextiende ×2", style=dashed];
+  crit [shape=note, fillcolor="#fafafa", color="#cccccc", fontsize=8, label="Criterios (iguales en Lambda y Argo Rollouts)\n• errores ≤ 1 % y ≤ estable + 0,5 pp\n• p95 ≤ 800 ms y ≤ 1,2 × estable (si Δ > 50 ms)\n• p99 ≤ 1 500 ms\n• throttles = 0\n• sin datos suficientes = no se promueve"];
+  {rank=same; rb; crit;}
+}

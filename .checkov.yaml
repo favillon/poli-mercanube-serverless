@@ -1,0 +1,43 @@
+# .checkov.yaml - Excepciones de seguridad ACEPTADAS y justificadas (entrega 4).
+# Cada omisión es una decisión de arquitectura revisada, no un silencio: si se
+# agrega una línea aquí, el PR requiere aprobación de plataforma (CODEOWNERS).
+# Revisión trimestral junto con IAM Access Analyzer.
+framework: [terraform]
+compact: true
+quiet: true
+skip-check:
+  # Lambdas fuera de la VPC: decisión de la entrega 2 (sin NAT, menos costo y cold start).
+  # No acceden a recursos privados; usan IAM para DynamoDB, SQS, S3 y Secrets Manager.
+  - CKV_AWS_117
+  # DLQ de función: crear/consultar son síncronas (el cliente reintenta con Idempotency-Key)
+  # y notificar lee de SQS, cuya DLQ ya existe (maxReceiveCount = 3).
+  - CKV_AWS_116
+  # Retención de 14 días: minimización de datos personales (Ley 1581) y costo. La auditoría
+  # de 1 año la cubre CloudTrail en la cuenta de seguridad (entrega 1).
+  - CKV_AWS_338
+  # Llaves administradas por AWS (SSE) en logs, tablas, secretos, bucket y variables de entorno.
+  # RIESGO ACEPTADO con plan: migrar a la CMK del módulo security (entrega 1) en prod, Q1.
+  - CKV_AWS_158
+  - CKV_AWS_119
+  - CKV_AWS_149
+  - CKV_AWS_145
+  - CKV_AWS_173
+  # Firma de código de Lambda (AWS Signer): no soportada por el emulador; planeada para prod.
+  # Mitigación actual: artefacto reproducible con SHA-256 verificado y promovido sin reconstruir.
+  - CKV_AWS_272
+  # Tabla de idempotencia: datos efímeros con TTL de 24 h; PITR no aporta (la de pedidos sí lo tiene).
+  - CKV_AWS_28
+  # Rotación automática del secreto: rotar la llave HMAC invalidaría la verificación de
+  # comprobantes ya emitidos. Se rota con doble llave (actual/anterior) en un runbook trimestral.
+  - CKV2_AWS_57
+  # WAF, caché, certificado de cliente: en prod el API queda detrás de CloudFront + WAF (entrega 1).
+  # La caché no aplica a un POST transaccional.
+  - CKV2_AWS_29
+  - CKV_AWS_120
+  - CKV_AWS_225
+  - CKV2_AWS_51
+  # Bucket de comprobantes: replicación entre regiones, logs de acceso y notificaciones de eventos
+  # se activan en prod con el módulo de datos; en local/CI no aportan.
+  - CKV_AWS_144
+  - CKV_AWS_18
+  - CKV2_AWS_62

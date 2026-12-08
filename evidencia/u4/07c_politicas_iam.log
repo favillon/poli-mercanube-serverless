@@ -1,0 +1,6 @@
+# Mínimo privilegio sobre el HCL (OPA)
+# comando: conftest test --no-color --parser hcl2 -p policies/iam --namespace iam infra/seguridad.tf
+# fecha:   2026-12-08T17:38:42-0500
+
+
+5 tests, 5 passed, 0 warnings, 0 failures, 0 exceptions

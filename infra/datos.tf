@@ -19,6 +19,23 @@ resource "aws_dynamodb_table" "pedidos" {
 
   server_side_encryption { enabled = true } # Cifrado en reposo (RNF-04)
   point_in_time_recovery { enabled = true } # Recuperación a un punto en el tiempo (RNF-06)
+
+  # Entrega 4 - alta disponibilidad:
+  #  * DynamoDB ya replica cada escritura en 3 zonas de disponibilidad de la región.
+  #  * En prod, Global Tables agrega réplicas en otra región (activo-activo, RPO de
+  #    segundos) para sobrevivir a la caída de una región completa. Exige streams.
+  #  * deletion_protection evita que un terraform destroy o un error humano borre pedidos.
+  stream_enabled              = length(var.regiones_replica) > 0
+  stream_view_type            = length(var.regiones_replica) > 0 ? "NEW_AND_OLD_IMAGES" : null
+  deletion_protection_enabled = var.ambiente == "prod"
+
+  dynamic "replica" {
+    for_each = toset(var.regiones_replica)
+    content {
+      region_name            = replica.value
+      point_in_time_recovery = true
+    }
+  }
 }
 
 # Idempotencia: claves de la API ("tenant#Idempotency-Key") y del consumidor
@@ -39,6 +56,9 @@ resource "aws_dynamodb_table" "idempotencia" {
   }
 
   server_side_encryption { enabled = true }
+  # Hallazgo de la política OPA en la entrega 4: sin esta tabla, un reintento
+  # podría duplicar pedidos. En prod se protege igual que la de pedidos.
+  deletion_protection_enabled = var.ambiente == "prod"
 }
 
 # Comprobantes firmados, con prefijo por comercio: tenant_0001/comprobantes/...
@@ -65,4 +85,22 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "comprobantes" {
 resource "aws_s3_bucket_versioning" "comprobantes" {
   bucket = aws_s3_bucket.comprobantes.id
   versioning_configuration { status = "Enabled" }
+}
+
+# Entrega 4 (CKV2_AWS_61): ciclo de vida de los comprobantes. Pasan a acceso
+# infrecuente a los 30 días y las versiones antiguas se borran a los 90: el
+# versionado protege contra borrados accidentales sin acumular costo indefinido.
+resource "aws_s3_bucket_lifecycle_configuration" "comprobantes" {
+  bucket = aws_s3_bucket.comprobantes.id
+  rule {
+    id     = "comprobantes"
+    status = "Enabled"
+    filter {}
+    transition {
+      days          = 30
+      storage_class = "STANDARD_IA"
+    }
+    noncurrent_version_expiration { noncurrent_days = 90 }
+    abort_incomplete_multipart_upload { days_after_initiation = 1 }
+  }
 }

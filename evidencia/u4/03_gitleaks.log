@@ -1,0 +1,14 @@
+# Gitleaks (historial completo)
+# comando: gitleaks detect --source . --redact --verbose --no-color
+# fecha:   2026-12-08T17:38:19-0500
+
+
+    ○
+    │╲
+    │ ○
+    ○ ░
+    ░    gitleaks
+
+5:38PM INF 10 commits scanned.
+5:38PM INF scan completed in 100ms
+5:38PM INF no leaks found

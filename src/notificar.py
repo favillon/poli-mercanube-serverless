@@ -96,6 +96,11 @@ def handler(event, context):
             metrica("EventosProcesados", 1, Funcion="notificar")
             metrica("LatenciaNotificar", round((time.time() - inicio) * 1000, 1),
                     "Milliseconds", Funcion="notificar")
+            # SLI de frescura (entrega 4): segundos desde que ocurrió el pedido hasta
+            # que quedó NOTIFICADO. El SLO pide que el 99 % tarde menos de 60 s.
+            if evento.get("ocurrido_en"):
+                metrica("EdadEventoNotificado", max(0, round(time.time() - int(evento["ocurrido_en"]), 1)),
+                        "Seconds", Funcion="notificar")
             log("INFO", "evento procesado", evento_id=evento_id, message_id=msg_id,
                 intento=intento, correlacion_id=evento.get("correlacion_id"))
         except EventoYaProcesado:

@@ -1,0 +1,8 @@
+# Pruebas de las políticas OPA
+# comando: bash -c conftest verify --no-color -p policies/iam && conftest verify --no-color -p policies/terraform
+# fecha:   2026-12-08T17:38:41-0500
+
+
+8 tests, 8 passed, 0 warnings, 0 failures, 0 exceptions, 0 skipped
+
+5 tests, 5 passed, 0 warnings, 0 failures, 0 exceptions, 0 skipped

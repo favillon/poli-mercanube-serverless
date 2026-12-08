@@ -1,0 +1,5 @@
+# Dependencias de las Lambdas en tiempo de ejecución.
+# boto3/botocore las provee el runtime python3.12 de AWS Lambda; se fijan aquí
+# para que el SBOM y el escaneo de dependencias las incluyan.
+boto3==1.35.49
+botocore==1.35.99
