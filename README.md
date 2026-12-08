@@ -195,3 +195,28 @@ docker compose down
 Quite el bloque `endpoints` y las credenciales de prueba de `infra/provider.tf`,
 configure un backend S3 remoto (como en `envs/prod/backend.tf` de la entrega 1) y
 ejecute el mismo `terraform plan/apply` desde el pipeline con OIDC.
+
+---
+
+## Entrega 4: automatización, despliegue continuo, escalabilidad y resiliencia
+
+| Pieza | Dónde |
+|---|---|
+| Pipeline CI/CD (7 etapas, OIDC, aprobación para prod) | `.github/workflows/ci-cd.yml` |
+| Pipeline local que genera las evidencias (etapas 1-4) | `scripts/ci_local.sh` → `evidencia/u4/` |
+| Build reproducible + SBOM | `scripts/build_reproducible.py`, `build/sbom.cdx.json` |
+| Canary de Lambda (alias `vivo`, 10/25/50/100 %, rollback automático) | `scripts/canary.py`, `scripts/canary_ensayo.py`, `infra/lambdas.tf` |
+| Canary en EKS (Argo Rollouts + AnalysisTemplate, KEDA, PDB) | `gitops/apps/catalogo/` |
+| SLO, burn rate multiventana, p95/p99, tablero | `infra/observabilidad.tf` |
+| Políticas como código (OPA/Conftest) | `policies/iam`, `policies/terraform`, `policies/kubernetes` |
+| Excepciones de seguridad justificadas | `.checkov.yaml` |
+| Prueba de mínimo privilegio | `tests/test_minimo_privilegio.py` |
+| Prueba de carga con percentiles | `scripts/prueba_carga.py` |
+| Valores por ambiente (sin secretos) | `envs/` |
+| Diagramas y capturas | `docs/diagramas/`, `docs/figuras/` |
+
+```bash
+pip install -r requirements-dev.txt
+./scripts/ci_local.sh            # requiere tofu, tflint, conftest, gitleaks, kubeconform, actionlint
+python scripts/prueba_carga.py   # p50/p95/p99 en fase base y pico 3x
+```
