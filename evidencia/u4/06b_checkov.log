@@ -1,8 +1,8 @@
 # Checkov con excepciones justificadas
 # comando: checkov -d infra --config-file .checkov.yaml
-# fecha:   2026-12-08T14:54:19-0500
+# fecha:   2026-12-08T16:46:03-0500
 
-2026-12-08 14:54:23,049 [MainThread  ] [WARNI]  Failed to get the checkov mappings and guidelines from https://api0.prismacloud.io/bridgecrew/api/v2/guidelines. Skips using BC_* IDs will not work.
+2026-12-08 16:46:07,045 [MainThread  ] [WARNI]  Failed to get the checkov mappings and guidelines from https://api0.prismacloud.io/bridgecrew/api/v2/guidelines. Skips using BC_* IDs will not work.
 Traceback (most recent call last):
   File "/root/.local/lib/python3.13/site-packages/urllib3/connectionpool.py", line 779, in urlopen
     self._prepare_proxy(conn)

@@ -47,8 +47,11 @@ etapa 08b_actionlint.log "Lint del pipeline (actionlint)" actionlint -color=fals
 
 echo "== 4. IaC"
 etapa 05_iac_validacion.log "fmt + init + validate + tflint" bash -c "cd infra && $TF fmt -check -recursive && $TF init -input=false -backend=false -no-color >/dev/null && $TF validate -no-color && tflint --config ../.tflint.hcl --format compact && echo 'tflint: sin hallazgos'"
+# El plan de verificación usa un estado VACÍO: no debe depender de lo que se haya
+# desplegado antes en esta máquina (p. ej. un terraform.tfstate de la entrega 2).
+VACIO=$(mktemp -d)/vacio.tfstate
 for amb in local prod; do
-  etapa 09_plan_$amb.log "Plan $amb + políticas OPA sobre el plan" bash -c "cd infra && $TF plan -input=false -no-color -refresh=false -var-file=../envs/$amb.tfvars -var usar_emulador=true -out=/tmp/plan-$amb.bin | grep -E '^Plan:|will be created' | sed 's/^ *//' && $TF show -json /tmp/plan-$amb.bin > /tmp/plan-$amb.json && conftest test --no-color -p ../policies/terraform /tmp/plan-$amb.json"
+  etapa 09_plan_$amb.log "Plan $amb + políticas OPA sobre el plan" bash -c "cd infra && $TF plan -input=false -no-color -refresh=false -lock=false -state=$VACIO -var-file=../envs/$amb.tfvars -var usar_emulador=true -out=/tmp/plan-$amb.bin | grep -E '^Plan:|will be created' | sed 's/^ *//' && $TF show -json /tmp/plan-$amb.bin > /tmp/plan-$amb.json && conftest test --no-color -p ../policies/terraform /tmp/plan-$amb.json"
 done
 
 echo

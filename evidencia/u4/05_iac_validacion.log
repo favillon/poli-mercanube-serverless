@@ -1,6 +1,6 @@
 # fmt + init + validate + tflint
 # comando: bash -c cd infra && tofu fmt -check -recursive && tofu init -input=false -backend=false -no-color >/dev/null && tofu validate -no-color && tflint --config ../.tflint.hcl --format compact && echo 'tflint: sin hallazgos'
-# fecha:   2026-12-08T14:54:25-0500
+# fecha:   2026-12-08T16:46:09-0500
 
 Success! The configuration is valid.
 tflint: sin hallazgos
