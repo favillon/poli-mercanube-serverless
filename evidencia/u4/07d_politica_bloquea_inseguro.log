@@ -1,6 +1,6 @@
 # La política BLOQUEA el ejemplo inseguro (se espera FAIL)
 # comando: esperar_falla conftest test --no-color --parser hcl2 -p policies/iam --namespace iam policies/ejemplos/inseguro.tf
-# fecha:   2026-12-08T13:43:49-05:00
+# fecha:   2026-12-08T14:54:24-0500
 
 FAIL - policies/ejemplos/inseguro.tf - iam - [atajo_peligroso] 'dynamodb:*' sobre resources=["*"]: acote el recurso por ARN
 FAIL - policies/ejemplos/inseguro.tf - iam - [atajo_peligroso] 'iam:PassRole' sobre resources=["*"]: acote el recurso por ARN

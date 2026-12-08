@@ -18,8 +18,16 @@ statements(doc) := doc.statement if is_array(doc.statement)
 
 statements(doc) := [doc.statement] if is_object(doc.statement)
 
+# Según la versión de Conftest, cada bloque data llega como objeto (<= 0.56) o
+# dentro de una lista (>= 0.60). Se aceptan ambos para que la política nunca
+# deje de revisar en silencio al actualizar la herramienta.
+bloques(raw) := raw if is_array(raw)
+
+bloques(raw) := [raw] if is_object(raw)
+
 documentos contains [nombre, st] if {
-	some nombre, doc in input.data.aws_iam_policy_document
+	some nombre, raw in input.data.aws_iam_policy_document
+	some doc in bloques(raw)
 	some st in statements(doc)
 	not es_confianza(st)
 }

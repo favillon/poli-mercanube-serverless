@@ -31,3 +31,8 @@ test_ignora_politica_de_confianza if {
 test_revisa_documento_con_un_solo_statement if {
 	count(deny) == 1 with input as {"data": {"aws_iam_policy_document": {"x": {"statement": {"sid": "Uno", "actions": ["sqs:*"], "resources": ["${aws_sqs_queue.eventos.arn}"]}}}}}
 }
+
+# Formato de Conftest >= 0.60: cada bloque viene dentro de una lista.
+test_revisa_formato_con_bloques_en_lista if {
+	count(deny) == 2 with input as {"data": {"aws_iam_policy_document": {"x": [{"statement": [{"sid": "A", "actions": ["s3:*"], "resources": ["*"]}]}]}}}
+}

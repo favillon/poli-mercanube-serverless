@@ -14,7 +14,7 @@ etapa() {   # etapa <archivo> <descripción> <comando...>
   {
     echo "# $desc"
     echo "# comando: $*"
-    echo "# fecha:   $(date -Iseconds)"
+    echo "# fecha:   $(date +%Y-%m-%dT%H:%M:%S%z)"
     echo
   } > "$EV/$archivo"
   if "$@" >> "$EV/$archivo" 2>&1; then
