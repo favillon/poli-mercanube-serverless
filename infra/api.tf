@@ -59,9 +59,12 @@ resource "aws_api_gateway_integration" "i" {
   http_method             = aws_api_gateway_method.m[each.key].http_method
   type                    = "AWS_PROXY"
   integration_http_method = "POST"
-  # Entrega 4: la API invoca el alias "vivo", no $LATEST, para que el canary
-  # pueda repartir el tráfico entre la versión estable y la nueva.
-  uri = aws_lambda_alias.vivo[each.value.fn].invoke_arn
+  # Entrega 4: en AWS la API invoca el alias "vivo", no $LATEST, para que el
+  # canary pueda repartir el tráfico entre la versión estable y la nueva.
+  # En Floci la integración con un alias falla antes de ejecutar la función
+  # (500 en 1 ms en el pipeline), así que en el emulador se invoca la función
+  # directamente, como en la entrega 2.
+  uri = var.usar_emulador ? aws_lambda_function.fn[each.value.fn].invoke_arn : aws_lambda_alias.vivo[each.value.fn].invoke_arn
 }
 
 # Permite que SOLO esta API invoque cada función.
@@ -70,7 +73,7 @@ resource "aws_lambda_permission" "api" {
   statement_id  = "PermitirApiGateway"
   action        = "lambda:InvokeFunction"
   function_name = aws_lambda_function.fn[each.value.fn].function_name
-  qualifier     = aws_lambda_alias.vivo[each.value.fn].name
+  qualifier     = var.usar_emulador ? null : aws_lambda_alias.vivo[each.value.fn].name
   principal     = "apigateway.amazonaws.com"
   source_arn    = "${aws_api_gateway_rest_api.api.execution_arn}/*/${each.value.metodo}/*"
 }

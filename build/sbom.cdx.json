@@ -40,7 +40,7 @@
     }
   ],
   "metadata": {
-    "timestamp": "2026-12-08T22:11:53.071084+00:00",
+    "timestamp": "2026-12-08T22:38:14.864852+00:00",
     "tools": {
       "components": [
         {
@@ -144,7 +144,7 @@
       ]
     }
   },
-  "serialNumber": "urn:uuid:0f629104-35b0-447f-8c52-f2a133fb4291",
+  "serialNumber": "urn:uuid:ba28076d-fc85-4f45-a4d8-3e9d112ea10b",
   "version": 1,
   "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
   "bomFormat": "CycloneDX",

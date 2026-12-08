@@ -1,6 +1,6 @@
 # Plan local + políticas OPA sobre el plan
-# comando: bash -c cd infra && tofu plan -input=false -no-color -refresh=false -lock=false -state=/tmp/tmp.hcMQXTqDoW/vacio.tfstate -var-file=../envs/local.tfvars -var usar_emulador=true -out=/tmp/plan-local.bin | grep -E '^Plan:|will be created' | sed 's/^ *//' && tofu show -json /tmp/plan-local.bin > /tmp/plan-local.json && conftest test --no-color -p ../policies/terraform /tmp/plan-local.json
-# fecha:   2026-12-08T17:12:31-0500
+# comando: bash -c cd infra && tofu plan -input=false -no-color -refresh=false -lock=false -state=/tmp/tmp.zMCsB4bXf4/vacio.tfstate -var-file=../envs/local.tfvars -var usar_emulador=true -out=/tmp/plan-local.bin | grep -E '^Plan:|will be created' | sed 's/^ *//' && tofu show -json /tmp/plan-local.bin > /tmp/plan-local.json && conftest test --no-color -p ../policies/terraform /tmp/plan-local.json
+# fecha:   2026-12-08T17:38:46-0500
 
 # aws_api_gateway_api_key.tenant["tenant_0001"] will be created
 # aws_api_gateway_api_key.tenant["tenant_0002"] will be created

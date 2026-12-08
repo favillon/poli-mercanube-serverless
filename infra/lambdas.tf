@@ -71,8 +71,9 @@ resource "aws_lambda_alias" "vivo" {
 # Trigger: SQS -> alias de notificar. Lambda hace el polling; solo los mensajes que la
 # función reporta como fallidos vuelven a la cola (ReportBatchItemFailures).
 resource "aws_lambda_event_source_mapping" "eventos" {
-  event_source_arn                   = aws_sqs_queue.eventos.arn
-  function_name                      = aws_lambda_alias.vivo["notificar"].arn
+  event_source_arn = aws_sqs_queue.eventos.arn
+  # En AWS el consumidor también entra por el alias; en Floci, por la función (ver api.tf).
+  function_name                      = var.usar_emulador ? aws_lambda_function.fn["notificar"].arn : aws_lambda_alias.vivo["notificar"].arn
   batch_size                         = 10
   maximum_batching_window_in_seconds = 1
   function_response_types            = ["ReportBatchItemFailures"]
