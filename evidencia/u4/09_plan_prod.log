@@ -1,6 +1,6 @@
 # Plan prod + políticas OPA sobre el plan
 # comando: bash -c cd infra && tofu plan -input=false -no-color -refresh=false -var-file=../envs/prod.tfvars -var usar_emulador=true -out=/tmp/plan-prod.bin | grep -E '^Plan:|will be created' | sed 's/^ *//' && tofu show -json /tmp/plan-prod.bin > /tmp/plan-prod.json && conftest test --no-color -p ../policies/terraform /tmp/plan-prod.json
-# fecha:   2026-12-08T13:40:36-05:00
+# fecha:   2026-12-08T13:41:54-05:00
 
 # aws_api_gateway_api_key.tenant["tenant_0001"] will be created
 # aws_api_gateway_api_key.tenant["tenant_0002"] will be created
