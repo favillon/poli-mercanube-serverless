@@ -283,6 +283,16 @@ jobs:
         with:
           tofu_version: ${{ env.TOFU_VERSION }}
           tofu_wrapper: false
+      - name: Guardrail - presupuesto de error disponible
+        # Si el SLO ya está consumiendo su presupuesto (alarma de burn rate en ALARM),
+        # se congela el despliegue: primero estabilidad, después funcionalidades nuevas.
+        run: |
+          estado=$(aws cloudwatch describe-alarms --alarm-types CompositeAlarm \
+            --alarm-name-prefix mercanube-prod-slo-burn --state-value ALARM \
+            --query 'length(CompositeAlarms)' --output text)
+          if [ "$estado" != "0" ]; then
+            echo "::error::Presupuesto de error en consumo acelerado: despliegue congelado"; exit 1
+          fi
       - name: Apply en prod (publica versiones; el alias sigue en la estable)
         working-directory: infra
         run: |
