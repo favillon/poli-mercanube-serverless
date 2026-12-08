@@ -1,0 +1,66 @@
+digraph G {
+  graph [rankdir=TB, fontname="DejaVu Sans", fontsize=11, nodesep=0.35, ranksep=0.45, pad=0.25, bgcolor="white", newrank=true, compound=true];
+  node  [shape=box, style="rounded,filled", fillcolor="#f4f7fb", color="#9db4cf", fontname="DejaVu Sans", fontsize=9.5, margin="0.12,0.06"];
+  edge  [color="#5a6b80", fontname="DejaVu Sans", fontsize=8, arrowsize=0.7];
+
+  usuarios [label="Compradores y comercios\n(navegador, móvil, API)", shape=box, fillcolor="#ffffff"];
+
+  subgraph cluster_borde { label="Borde (global)"; style="rounded,dashed"; color="#9db4cf"; fontsize=10;
+    r53 [label="Route 53"]; cf [label="CloudFront + AWS WAF\nTLS 1.2+, reglas OWASP, tasa por IP"]; }
+
+  subgraph cluster_region { label="Región us-east-1  ·  3 zonas de disponibilidad (servicios administrados) / 2 AZ (EKS)"; style="rounded"; color="#257de0"; fontsize=10;
+
+    subgraph cluster_eks { label="Contenedores · Amazon EKS (GitOps con ArgoCD)"; style="rounded,filled"; fillcolor="#f9fbfe"; color="#9db4cf";
+      alb [label="ALB (Ingress)\nruteo ponderado canary"];
+      mono [label="Monolito modular\n2–6 réplicas"];
+      cat  [label="Catálogo · Argo Rollouts\ncanary 10/25/50/100 %"];
+      chk  [label="Checkout (carrito y pago)\n2–10 réplicas"];
+      esc  [label="KEDA (cron + CPU) · HPA\nKarpenter (nodos spot)\nPDB + topologySpread por zona", fillcolor="#eef3f9"];
+    }
+
+    subgraph cluster_sls { label="Serverless · flujo de pedidos (entrega 2)"; style="rounded,filled"; fillcolor="#fffaf6"; color="#f0b48f";
+      apigw [label="API Gateway REST\nAPI key por comercio, plan de uso,\nvalidación de request, X-Ray"];
+      crear [label="λ crear-pedido\nalias «vivo» (canary)"];
+      cons  [label="λ consultar-pedido\nalias «vivo»"];
+      sqs   [label="SQS eventos\n+ DLQ (3 intentos)"];
+      noti  [label="λ notificar\nalias «vivo», máx. 5"];
+    }
+
+    subgraph cluster_datos { label="Datos"; style="rounded,filled"; fillcolor="#f6fbf8"; color="#93c9a8";
+      rds  [label="RDS PostgreSQL Multi-AZ\nesquema por comercio + RLS\nRDS Proxy, réplica de lectura"];
+      redis[label="ElastiCache Redis\nprefijo por comercio"];
+      ddb  [label="DynamoDB (on-demand)\npedidos + idempotencia\nPITR, protección contra borrado"];
+      s3   [label="S3 comprobantes\nversionado, ciclo de vida"];
+      sm   [label="Secrets Manager"];
+    }
+
+    subgraph cluster_obs { label="Observabilidad"; style="rounded,filled"; fillcolor="#f7f7f7"; color="#bbbbbb";
+      cw  [label="CloudWatch: métricas EMF, SLO,\nburn rate, p95/p99, tablero"];
+      xr  [label="X-Ray + OpenTelemetry\n(AMP para EKS)"];
+      sns [label="SNS alertas → guardia"];
+    }
+  }
+
+  subgraph cluster_dr { label="Región us-west-2 (recuperación)"; style="rounded,dashed"; color="#93c9a8"; fontsize=10;
+    ddb2 [label="Réplica DynamoDB\nGlobal Tables"]; }
+
+  subgraph cluster_cicd { label="Automatización (GitHub)"; style="rounded,filled"; fillcolor="#f3f0fd"; color="#b3a6ee"; fontsize=10;
+    gh  [label="GitHub Actions\n7 etapas, OIDC"];
+    git [label="Repos: infra + gitops\n(fuente única de verdad)"];
+    argo[label="ArgoCD"];
+  }
+
+  usuarios -> r53 -> cf;
+  cf -> alb [lhead=cluster_eks];
+  cf -> apigw;
+  alb -> mono; alb -> cat; alb -> chk;
+  { rank=same; alb; esc; }
+  apigw -> crear; apigw -> cons;
+  crear -> ddb; crear -> sqs [label="PedidoCreado"];
+  cons -> ddb; sqs -> noti; noti -> s3; noti -> ddb;
+  mono -> rds; chk -> rds; cat -> redis; chk -> crear [style=dashed, label="registra pedido"];
+  crear -> sm [style=dotted]; noti -> sm [style=dotted];
+  ddb -> ddb2 [style=dashed, label="replicación\nasíncrona"];
+  noti -> cw [style=dotted]; crear -> xr [style=dotted]; cw -> sns;
+  git -> gh [label="PR / merge"]; gh -> apigw [label="tofu apply\n+ canary", lhead=cluster_sls, style=dashed]; git -> argo; argo -> cat [style=dashed, label="sync", lhead=cluster_eks];
+}

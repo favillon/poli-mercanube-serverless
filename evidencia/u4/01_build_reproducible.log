@@ -1,6 +1,6 @@
 # Build reproducible (dos builds, mismo SHA-256)
 # comando: python3 scripts/build_reproducible.py --verificar
-# fecha:   2026-12-08T13:41:31-05:00
+# fecha:   2026-12-08T13:43:34-05:00
 
 {
   "artefacto": "build/funciones.zip",

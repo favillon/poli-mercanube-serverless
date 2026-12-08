@@ -1,0 +1,19 @@
+digraph P {
+  graph [rankdir=LR, fontname="DejaVu Sans", nodesep=0.25, ranksep=0.35, pad=0.2, bgcolor="white"];
+  node  [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=9, margin="0.1,0.06", color="#9db4cf", fillcolor="#f4f7fb"];
+  edge  [color="#5a6b80", arrowsize=0.7, fontname="DejaVu Sans", fontsize=8];
+  pr [label="PR / push\na main", shape=circle, fillcolor="#ffffff", width=0.8, fixedsize=true];
+  b  [label="1 · Build\nzip determinista\nSHA-256 ×2\nSBOM CycloneDX"];
+  t  [label="2 · Pruebas\n26 casos pytest\ncobertura ≥ 80 %\n(95 %)"];
+  s  [label="3 · DevSecOps\nGitleaks · pip-audit\nCheckov · OPA/Conftest\nkubeconform"];
+  i  [label="4 · IaC\nfmt · validate · tflint\nplan local + prod\nOPA sobre el plan"];
+  e  [label="5 · Integración\napply en Floci\n10 casos E2E\nplan = 0 cambios\nensayo canary", fillcolor="#fff6ef", color="#f0b48f"];
+  d  [label="6 · Dev (AWS)\nOIDC · apply\ncanary corto", fillcolor="#eef7f1", color="#93c9a8"];
+  a  [label="Aprobación\nmanual\n(≠ autor)", shape=diamond, fillcolor="#ffffff", fontsize=8.5];
+  p  [label="7 · Prod (AWS)\napply publica versión\ncanary 10/25/50/100\nrollback + incidente", fillcolor="#eef7f1", color="#93c9a8"];
+  pr -> b; b -> i [label="artefacto"]; pr -> t; pr -> s;
+  {t s i} -> e [label=""]; e -> d [label="solo main"]; d -> a -> p;
+  {rank=same; t; s; i;}
+  note [shape=note, fillcolor="#fafafa", color="#cccccc", fontsize=8, label="El mismo zip (mismo SHA-256)\nse verifica con sha256sum -c\nen las etapas 5, 6 y 7"];
+  b -> note [style=dotted, arrowhead=none];
+}
