@@ -67,7 +67,10 @@ def publicar_version(lam, funcion, forzar_fallo):
     variables = cfg.get("Environment", {}).get("Variables", {})
     variables["RELEASE"] = str(int(time.time()))
     if forzar_fallo:
-        variables["TABLA_PEDIDOS"] = "tabla-inexistente"   # la versión nueva falla con 500
+        # La función lee el secreto antes que cualquier otra cosa (incluso antes de
+        # validar el API key), así que un secreto inexistente hace fallar TODAS las
+        # invocaciones de la versión nueva: un release roto garantizado.
+        variables["SECRET_ID"] = "arn:aws:secretsmanager:us-east-1:000000000000:secret:no-existe"
     lam.update_function_configuration(FunctionName=funcion, Environment={"Variables": variables})
     lam.get_waiter("function_updated_v2").wait(FunctionName=funcion)
     return lam.publish_version(FunctionName=funcion)["Version"]
