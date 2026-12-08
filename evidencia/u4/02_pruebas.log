@@ -1,6 +1,6 @@
 # pytest + cobertura (umbral 80 %)
 # comando: python3 -m pytest tests/ -v -p no:warnings --cov=src --cov=scripts/canary.py --cov-report=term --cov-fail-under=80
-# fecha:   2026-12-08T16:45:52-0500
+# fecha:   2026-12-08T17:11:54-0500
 
 ============================= test session starts ==============================
 platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /usr/local/bin/python3
@@ -50,4 +50,4 @@ src/notificar.py             61      2    97%
 ---------------------------------------------
 TOTAL                       207     10    95%
 Required test coverage of 80% reached. Total coverage: 95.17%
-============================== 26 passed in 2.80s ==============================
+============================== 26 passed in 1.51s ==============================

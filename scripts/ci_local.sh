@@ -37,7 +37,8 @@ etapa 02_pruebas.log "pytest + cobertura (umbral 80 %)" python3 -m pytest tests/
 
 echo "== 3. Seguridad"
 etapa 03_gitleaks.log "Gitleaks (historial completo)" gitleaks detect --source . --redact --verbose --no-color
-etapa 04_pip_audit.log "pip-audit (dependencias)" pip-audit -r requirements.txt --strict --progress-spinner off
+etapa 04_pip_audit.log "pip-audit (ejecución + desarrollo)" pip-audit -r requirements.txt -r requirements-dev.txt --strict --progress-spinner off
+# Checkov se instala aislado: pipx install checkov==3.4.14
 etapa 06b_checkov.log "Checkov con excepciones justificadas" checkov -d infra --config-file .checkov.yaml
 etapa 07b_politicas_verify.log "Pruebas de las políticas OPA" bash -c "conftest verify --no-color -p policies/iam && conftest verify --no-color -p policies/terraform"
 etapa 07c_politicas_iam.log "Mínimo privilegio sobre el HCL (OPA)" conftest test --no-color --parser hcl2 -p policies/iam --namespace iam infra/seguridad.tf

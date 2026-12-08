@@ -106,8 +106,13 @@ jobs:
         run: gitleaks detect --source . --redact --verbose
       - name: Vulnerabilidades en dependencias (pip-audit / OSV)
         run: pip-audit -r requirements.txt -r requirements-dev.txt --strict
-      - name: Análisis estático de IaC (Checkov, excepciones en .checkov.yaml)
-        run: checkov -d infra --config-file .checkov.yaml
+      - name: Análisis estático de IaC (Checkov aislado, excepciones en .checkov.yaml)
+        # Checkov se instala con pipx en su propio entorno: es una herramienta, no una
+        # dependencia del proyecto, y arrastra paquetes con CVE (asteval, ecdsa) que no
+        # deben mezclarse con lo que se audita y se despliega.
+        run: |
+          pipx install checkov==3.4.14
+          checkov -d infra --config-file .checkov.yaml
       - name: Políticas como código - pruebas de las propias políticas
         run: |
           conftest verify -p policies/iam

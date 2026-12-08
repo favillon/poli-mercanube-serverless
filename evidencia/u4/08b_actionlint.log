@@ -1,4 +1,4 @@
 # Lint del pipeline (actionlint)
 # comando: actionlint -color=false .github/workflows/ci-cd.yml
-# fecha:   2026-12-08T16:46:09-0500
+# fecha:   2026-12-08T17:12:19-0500
 

@@ -1,5 +1,5 @@
-# pip-audit (dependencias)
-# comando: pip-audit -r requirements.txt --strict --progress-spinner off
-# fecha:   2026-12-08T16:45:58-0500
+# pip-audit (ejecución + desarrollo)
+# comando: pip-audit -r requirements.txt -r requirements-dev.txt --strict --progress-spinner off
+# fecha:   2026-12-08T17:11:56-0500
 
 No known vulnerabilities found
